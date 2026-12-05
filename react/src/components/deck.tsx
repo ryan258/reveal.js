@@ -174,6 +174,7 @@ export function Deck({
 
 	// Keep consumer refs in sync, including when the ref prop itself changes.
 	useEffect(() => {
+		if (!deck) return;
 		const cleanup = setRef(deckRef, deck);
 		return () => {
 			if (typeof cleanup === 'function') {
@@ -265,8 +266,26 @@ export function Deck({
 		const slidesElement = slidesDivRef.current;
 		if (!deck || !slidesElement || typeof MutationObserver === 'undefined') return;
 
-		const observer = new MutationObserver(() => {
+		const containsSectionNode = (nodes: NodeList): boolean => {
+			for (let i = 0; i < nodes.length; i++) {
+				const node = nodes[i];
+				if (node.nodeType !== 1) continue;
+				const el = node as Element;
+				if (el.tagName === 'SECTION' || el.querySelector('section') !== null) {
+					return true;
+				}
+			}
+			return false;
+		};
+
+		const observer = new MutationObserver((mutations) => {
 			if (!revealRef.current?.isReady()) return;
+			const hasSectionMutation = mutations.some(
+				(mutation) =>
+					containsSectionNode(mutation.addedNodes) || containsSectionNode(mutation.removedNodes)
+			);
+			if (!hasSectionMutation) return;
+
 			const slidesStructureSignature = getSlidesStructureSignature(
 				slidesElement,
 				slideIdsRef.current,

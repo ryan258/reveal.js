@@ -458,6 +458,60 @@ describe('Deck', () => {
 
 		expect(refB).toHaveBeenCalledWith(null);
 	});
+
+	it('invokes React 19 callback ref cleanup function instead of passing null', async () => {
+		const cleanup = vi.fn();
+		const refCallback = vi.fn(() => cleanup);
+
+		const { unmount } = render(
+			<Deck deckRef={refCallback}>
+				<Slide>Test</Slide>
+			</Deck>
+		);
+
+		await act(async () => {});
+		expect(refCallback).toHaveBeenCalledWith(mockApi);
+
+		await act(async () => {
+			unmount();
+		});
+
+		expect(cleanup).toHaveBeenCalledTimes(1);
+		expect(refCallback).not.toHaveBeenCalledWith(null);
+	});
+
+	it('syncs when a section is added via DOM mutation but ignores non-section inner mutations', async () => {
+		const { container } = render(
+			<Deck>
+				<Slide>
+					<div className="inner">Hello</div>
+				</Slide>
+			</Deck>
+		);
+
+		await act(async () => {});
+		mockApi.sync.mockClear();
+
+		// Mutating non-section content inside a slide must not trigger sync()
+		await act(async () => {
+			const span = document.createElement('span');
+			span.textContent = 'updated';
+			container.querySelector('.inner')?.appendChild(span);
+			await Promise.resolve();
+		});
+
+		expect(mockApi.sync).not.toHaveBeenCalled();
+
+		// Dynamically inserting a new <section> (e.g. async Markdown) must trigger sync()
+		await act(async () => {
+			const section = document.createElement('section');
+			section.textContent = 'Dynamic Slide';
+			container.querySelector('.slides')?.appendChild(section);
+			await Promise.resolve();
+		});
+
+		expect(mockApi.sync).toHaveBeenCalledTimes(1);
+	});
 });
 
 describe('useReveal', () => {

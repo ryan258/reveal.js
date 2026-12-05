@@ -293,4 +293,26 @@ describe('Slide', () => {
 
 		expect(deck.syncSlide).not.toHaveBeenCalled();
 	});
+
+	it('calls syncSlide when the last data-* attribute is removed after mount', () => {
+		const deck = {
+			syncSlide: vi.fn(),
+		} as any;
+
+		const { rerender } = render(
+			<RevealContext.Provider value={deck}>
+				<Slide background="#111">Content</Slide>
+			</RevealContext.Provider>
+		);
+
+		deck.syncSlide.mockClear();
+
+		rerender(
+			<RevealContext.Provider value={deck}>
+				<Slide>Content</Slide>
+			</RevealContext.Provider>
+		);
+
+		expect(deck.syncSlide).toHaveBeenCalledTimes(1);
+	});
 });
