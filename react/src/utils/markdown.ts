@@ -37,8 +37,8 @@ export type MarkdownRenderNode =
 	  };
 
 export function normalizeMarkdownSource(markdown: string) {
-	const leadingWhitespace = markdown.match(/^\n?(\s*)/)?.[1].length ?? 0;
-	const leadingTabs = markdown.match(/^\n?(\t*)/)?.[1].length ?? 0;
+	const leadingWhitespace = markdown.match(/^\n*([ \t]*)/)?.[1].length ?? 0;
+	const leadingTabs = markdown.match(/^\n*(\t*)/)?.[1].length ?? 0;
 
 	if (leadingTabs > 0) {
 		return markdown.replace(new RegExp(`\\n?\\t{${leadingTabs}}(.*)`, 'g'), (_match, line) => {
@@ -82,6 +82,7 @@ export function createMarkedInstance(options: MarkdownOptions = {}) {
 				}
 
 				text = escapeForHTML(text);
+				language = escapeForHTML(language);
 
 				return `<pre><code ${lineNumbers} ${lineNumberOffset} class="${language}">${text}</code></pre>`;
 			},
@@ -152,6 +153,10 @@ export function buildMarkdownNodes(
 	// This mirrors the core plugin's slidify pass so that horizontal and vertical
 	// separators produce the exact same section nesting as reveal.js markdown does.
 	while ((matches = separatorRegex.exec(markdown))) {
+		if (matches[0].length === 0) {
+			separatorRegex.lastIndex += 1;
+			continue;
+		}
 		isHorizontal = horizontalSeparatorRegex.test(matches[0]);
 
 		if (!isHorizontal && wasHorizontal) {

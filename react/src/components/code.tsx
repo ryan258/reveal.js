@@ -1,4 +1,4 @@
-import { useContext, useLayoutEffect, useMemo, useRef } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { RevealContext } from '../reveal-context';
 import type { CodeProps } from '../types';
 
@@ -71,22 +71,23 @@ export function Code({
 				: String(lineNumbers);
 	const codeClasses = [language, codeClassName].filter(Boolean).join(' ');
 	const preClasses = ['code-wrapper', className].filter(Boolean).join(' ');
+	const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
-	useLayoutEffect(() => {
+	useIsomorphicLayoutEffect(() => {
 		const block = codeRef.current;
 		if (!block || !deck) return;
 
 		const plugin = deck.getPlugin?.('highlight') as HighlightPlugin | undefined;
 		if (!plugin || typeof plugin.highlightBlock !== 'function') return;
 
-		const highlightSignature = [
+		const highlightSignature = JSON.stringify([
 			normalizedCode,
 			language || '',
 			codeClassName || '',
 			lineNumbersValue == null ? '__none__' : `lineNumbers:${lineNumbersValue}`,
 			startFrom == null ? '' : String(startFrom),
 			noEscape ? '1' : '0',
-		].join('::');
+		]);
 
 		if (
 			lastHighlightSignatureRef.current === highlightSignature &&
@@ -98,8 +99,7 @@ export function Code({
 		cleanupGeneratedFragments(block);
 		block.textContent = normalizedCode;
 		block.removeAttribute('data-highlighted');
-		block.classList.remove('hljs');
-		block.classList.remove('has-highlights');
+		block.className = codeClasses;
 
 		// Restore source attributes before each highlight call since RevealHighlight mutates
 		// data-line-numbers on the original block when it expands multi-step highlights.

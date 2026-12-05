@@ -1,4 +1,11 @@
-import type { CSSProperties, ReactNode, ElementType, Ref, ReactElement } from 'react';
+import type {
+	CSSProperties,
+	ReactNode,
+	ElementType,
+	Ref,
+	ReactElement,
+	HTMLAttributes,
+} from 'react';
 import type {
 	FragmentAnimation,
 	MarkdownConfig,
@@ -54,7 +61,7 @@ export type SlideBackgroundProps = {
 	backgroundPosition?: string;
 	backgroundRepeat?: string;
 	backgroundOpacity?: number | string;
-	backgroundTransition?: TransitionStyle;
+	backgroundTransition?: TransitionStyle | (string & {});
 };
 
 export type SlideVisibility = 'hidden' | 'uncounted';
@@ -71,7 +78,7 @@ export type SlideAutoAnimateProps = {
 };
 
 export type SlideRevealProps = {
-	transition?: string;
+	transition?: TransitionStyle | (string & {});
 	transitionSpeed?: TransitionSpeed;
 	autoSlide?: number | string;
 	notes?: string;
@@ -79,7 +86,7 @@ export type SlideRevealProps = {
 	preload?: boolean;
 };
 
-export type SlideProps = React.HTMLAttributes<HTMLElement> &
+export type SlideProps = HTMLAttributes<HTMLElement> &
 	SlideDataAttributes &
 	SlideBackgroundProps &
 	SlideAutoAnimateProps &
@@ -134,7 +141,7 @@ type FragmentAsChildProps = FragmentBaseProps & {
 
 export type FragmentProps = FragmentElementProps | FragmentAsChildProps;
 
-export type CodeProps = Omit<React.HTMLAttributes<HTMLPreElement>, 'children'> & {
+export type CodeProps = Omit<HTMLAttributes<HTMLPreElement>, 'children'> & {
 	children?: string;
 	code?: string;
 	language?: string;
@@ -144,5 +151,5 @@ export type CodeProps = Omit<React.HTMLAttributes<HTMLPreElement>, 'children'> &
 	noEscape?: boolean;
 	codeClassName?: string;
 	codeStyle?: CSSProperties;
-	codeProps?: Omit<React.HTMLAttributes<HTMLElement>, 'children' | 'className' | 'style'>;
+	codeProps?: Omit<HTMLAttributes<HTMLElement>, 'children' | 'className' | 'style'>;
 };

@@ -5,6 +5,7 @@ import { RevealContext } from '../reveal-context';
 import type { DeckProps } from '../types';
 
 const DEFAULT_PLUGINS: NonNullable<DeckProps['plugins']> = [];
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 type DeckEventHandler = NonNullable<DeckProps['onSync']>;
 type SlideStructureNode = number | [number, SlideStructureNode[]];
 type CurrentRef<T> = { current: T };
@@ -30,10 +31,10 @@ function hasShallowConfigChanges(prev: DeckProps['config'], next: DeckProps['con
 	return false;
 }
 
-function setRef<T>(ref: Ref<T | null> | undefined, value: T | null) {
+function setRef<T>(ref: Ref<T | null> | undefined, value: T | null): (() => void) | void {
 	if (!ref) return;
 	if (typeof ref === 'function') {
-		ref(value);
+		return ref(value) ?? undefined;
 	} else {
 		(ref as RefObject<T | null>).current = value;
 	}
@@ -104,6 +105,8 @@ export function Deck({
 
 	// Track the last config reference we applied so we can skip redundant configure() calls.
 	const appliedConfigRef = useRef<DeckProps['config']>(config);
+	const onReadyRef = useRef(onReady);
+	onReadyRef.current = onReady;
 	const lastSyncedSlidesSignatureRef = useRef<string | null>(null);
 	const slideIdsRef = useRef(new WeakMap<HTMLElement, number>());
 	const nextSlideIdRef = useRef(1);
@@ -125,11 +128,16 @@ export function Deck({
 			appliedConfigRef.current = config;
 			revealRef.current = instance;
 
-			instance.initialize().then(() => {
-				if (!mountedRef.current || revealRef.current !== instance) return;
-				setDeck(instance);
-				onReady?.(instance);
-			});
+			instance
+				.initialize()
+				.then(() => {
+					if (!mountedRef.current || revealRef.current !== instance) return;
+					setDeck(instance);
+					onReadyRef.current?.(instance);
+				})
+				.catch((error) => {
+					console.error('Reveal.js failed to initialize:', error);
+				});
 		} else if (revealRef.current.isReady()) {
 			// React StrictMode unmounts and remounts every effect. On the second mount
 			// the instance is already live, so skip construction. The isReady() guard
@@ -166,12 +174,19 @@ export function Deck({
 
 	// Keep consumer refs in sync, including when the ref prop itself changes.
 	useEffect(() => {
-		setRef(deckRef, deck);
-		return () => setRef(deckRef, null);
+		const cleanup = setRef(deckRef, deck);
+		return () => {
+			if (typeof cleanup === 'function') {
+				cleanup();
+			} else {
+				setRef(deckRef, null);
+			}
+		};
 	}, [deckRef, deck]);
 
 	// Attach and detach Reveal event listeners from the provided callbacks.
-	useEffect(() => {
+	// Uses layout effect so listeners (e.g. onSync) are active before the post-ready sync().
+	useIsomorphicLayoutEffect(() => {
 		if (!deck) return;
 
 		const events: [string, DeckEventHandler | undefined][] = [
@@ -212,7 +227,7 @@ export function Deck({
 	]);
 
 	// Re-apply config after init and mark that configure already performed a sync.
-	useLayoutEffect(() => {
+	useIsomorphicLayoutEffect(() => {
 		if (!deck || !revealRef.current?.isReady()) return;
 		if (!hasShallowConfigChanges(appliedConfigRef.current, config)) return;
 
@@ -223,7 +238,7 @@ export function Deck({
 
 	// Sync Reveal's internal slide bookkeeping only when the rendered slide
 	// structure changes. Avoid triggering sync for child changes.
-	useLayoutEffect(() => {
+	useIsomorphicLayoutEffect(() => {
 		const shouldSkip = skipNextSyncRef.current;
 		skipNextSyncRef.current = false;
 		const slidesStructureSignature = getSlidesStructureSignature(
@@ -243,6 +258,29 @@ export function Deck({
 		revealRef.current.sync();
 		lastSyncedSlidesSignatureRef.current = slidesStructureSignature;
 	});
+
+	// Observe slide <section> mutations triggered by stateful child components
+	// (such as async <Markdown src="..." />) that do not re-render Deck itself.
+	useEffect(() => {
+		const slidesElement = slidesDivRef.current;
+		if (!deck || !slidesElement || typeof MutationObserver === 'undefined') return;
+
+		const observer = new MutationObserver(() => {
+			if (!revealRef.current?.isReady()) return;
+			const slidesStructureSignature = getSlidesStructureSignature(
+				slidesElement,
+				slideIdsRef.current,
+				nextSlideIdRef
+			);
+			if (lastSyncedSlidesSignatureRef.current === slidesStructureSignature) return;
+
+			revealRef.current.sync();
+			lastSyncedSlidesSignatureRef.current = slidesStructureSignature;
+		});
+
+		observer.observe(slidesElement, { childList: true, subtree: true });
+		return () => observer.disconnect();
+	}, [deck]);
 
 	return (
 		<RevealContext.Provider value={deck}>

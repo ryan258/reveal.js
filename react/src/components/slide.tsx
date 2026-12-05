@@ -1,12 +1,13 @@
-import { useContext, useLayoutEffect, useRef } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef } from 'react';
 import type { RevealApi } from 'reveal.js';
 import { RevealContext } from '../reveal-context';
 import type { SlideProps } from '../types';
 import {
-	EMPTY_DATA_ATTRIBUTES_SIGNATURE,
 	getDataAttributesSignature,
 	getSlideAttributes,
 } from '../utils/slide-attributes';
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export function Slide({
 	children,
@@ -74,7 +75,7 @@ export function Slide({
 	});
 	const dataAttributesSignature = getDataAttributesSignature(slideAttributes);
 
-	useLayoutEffect(() => {
+	useIsomorphicLayoutEffect(() => {
 		const slide = slideRef.current;
 		if (!deck || !slide || typeof deck.syncSlide !== 'function') return;
 
@@ -86,14 +87,9 @@ export function Slide({
 			return;
 		}
 
-		if (dataAttributesSignature === EMPTY_DATA_ATTRIBUTES_SIGNATURE) return;
-
-		const sameDeck = lastSyncedDeckRef.current === deck;
-		const sameDataAttributes = lastSyncedSignatureRef.current === dataAttributesSignature;
-		if (sameDeck && sameDataAttributes) return;
+		if (lastSyncedSignatureRef.current === dataAttributesSignature) return;
 
 		deck.syncSlide(slide);
-		lastSyncedDeckRef.current = deck;
 		lastSyncedSignatureRef.current = dataAttributesSignature;
 	}, [deck, dataAttributesSignature]);
 

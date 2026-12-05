@@ -2,6 +2,7 @@ import {
 	useContext,
 	useEffect,
 	useLayoutEffect,
+	useMemo,
 	useRef,
 	useState,
 	type HTMLAttributes,
@@ -35,6 +36,8 @@ type HighlightPlugin = {
 	highlightBlock?: (block: HTMLElement) => void;
 };
 
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 function MarkdownLeafSection({
 	html,
 	elementAttributesSeparator,
@@ -44,7 +47,7 @@ function MarkdownLeafSection({
 	const deck = useContext(RevealContext);
 	const sectionRef = useRef<HTMLElement>(null);
 
-	useLayoutEffect(() => {
+	useIsomorphicLayoutEffect(() => {
 		const section = sectionRef.current;
 		if (!section) return;
 
@@ -53,7 +56,7 @@ function MarkdownLeafSection({
 		addAttributes(section, section, null, elementAttributesSeparator, slideAttributesSeparator);
 	}, [html, elementAttributesSeparator, slideAttributesSeparator]);
 
-	useLayoutEffect(() => {
+	useIsomorphicLayoutEffect(() => {
 		const section = sectionRef.current;
 		if (!section) return;
 
@@ -142,6 +145,7 @@ export function Markdown({
 					? new TextDecoder(charset).decode(await response.arrayBuffer())
 					: await response.text();
 
+				if (abortController.signal.aborted) return;
 				setLoadedMarkdown(source);
 			} catch (error) {
 				if (abortController.signal.aborted) return;
@@ -183,6 +187,24 @@ export function Markdown({
 	});
 	const forwardedSectionSignature = hashString(getSectionPropsSignature(slideAttributes));
 
+	const source = src ? loadedMarkdown || '' : normalizeMarkdownSource(markdown ?? children ?? '');
+	const parsedResult = useMemo(() => {
+		if (src && (loadError || loadedMarkdown == null)) return null;
+		try {
+			const markedInstance = createMarkedInstance(options);
+			const nodes = buildMarkdownNodes(
+				source,
+				markedInstance,
+				separator,
+				verticalSeparator,
+				notesSeparator
+			);
+			return { nodes, error: null as unknown };
+		} catch (error) {
+			return { nodes: null, error };
+		}
+	}, [src, loadError, loadedMarkdown, source, options, separator, verticalSeparator, notesSeparator]);
+
 	if (src && loadError) {
 		return (
 			<section data-state="alert">
@@ -196,17 +218,9 @@ export function Markdown({
 		return null;
 	}
 
-	const source = src ? loadedMarkdown || '' : normalizeMarkdownSource(markdown ?? children ?? '');
-
 	try {
-		const markedInstance = createMarkedInstance(options);
-		const nodes = buildMarkdownNodes(
-			source,
-			markedInstance,
-			separator,
-			verticalSeparator,
-			notesSeparator
-		);
+		if (parsedResult?.error) throw parsedResult.error;
+		const nodes = parsedResult!.nodes!;
 		const attributeSeparatorSignature = hashString(
 			`${elementAttributesSeparator}\0${slideAttributesSeparator}`
 		);
