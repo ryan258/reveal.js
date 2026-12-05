@@ -13,6 +13,7 @@ const Plugin = () => {
 	let searchElement;
 	let searchInput;
 	let onDocumentKeyDown;
+	let previouslyFocusedElement = null;
 
 	let matchedSlides;
 	let currentMatchedIndex;
@@ -29,7 +30,7 @@ const Plugin = () => {
 		searchElement.style.zIndex = 10;
 
 		//embedded base64 search icon Designed by Sketchdock - http://www.sketchdock.com/:
-		searchElement.innerHTML = `<input type="search" class="searchinput" placeholder="Search..." style="vertical-align: top;"/>`;
+		searchElement.innerHTML = `<input type="search" class="searchinput" placeholder="Search..." aria-label="Search slides" style="vertical-align: top;"/>`;
 
 		searchInput = searchElement.querySelector( '.searchinput' );
 		searchInput.style.width = '240px';
@@ -56,6 +57,10 @@ const Plugin = () => {
 					doSearch();
 					searchboxDirty = false;
 					break;
+				case 27:
+					event.preventDefault();
+					closeSearch();
+					break;
 				default:
 					searchboxDirty = true;
 			}
@@ -68,6 +73,7 @@ const Plugin = () => {
 	function openSearch() {
 		if( !searchElement ) render();
 
+		previouslyFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		searchElement.style.display = 'inline';
 		searchInput.focus();
 		searchInput.select();
@@ -78,6 +84,10 @@ const Plugin = () => {
 
 		searchElement.style.display = 'none';
 		if(hilitor) hilitor.remove();
+		if( previouslyFocusedElement && previouslyFocusedElement.isConnected ) {
+			previouslyFocusedElement.focus();
+			previouslyFocusedElement = null;
+		}
 	}
 
 	function toggleSearch() {
@@ -241,7 +251,7 @@ const Plugin = () => {
 			deck.registerKeyboardShortcut( 'CTRL + Shift + F', 'Search' );
 
 			onDocumentKeyDown = function( event ) {
-				if( event.key === "F" && event.shiftKey && (event.ctrlKey || event.metaKey) ) { //Control+Shift+f
+				if( typeof event.key === 'string' && event.key.toLowerCase() === 'f' && event.shiftKey && (event.ctrlKey || event.metaKey) ) { //Control+Shift+f
 					event.preventDefault();
 					toggleSearch();
 				}
