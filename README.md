@@ -22,6 +22,7 @@ Want to create reveal.js presentation in a graphical editor? Try <https://slides
 - 🚀 [Install reveal.js](https://revealjs.com/installation)
 - 👀 [View the demo presentation](https://revealjs.com/demo)
 - 📖 [Read the documentation](https://revealjs.com/markup/)
+- 💡 [101 Ways to Use reveal.js for Fun and Profit](docs/101-ways-to-use-this-project-for-fun-and-profit.md)
 - 🖌 [Try the visual editor for reveal.js at Slides.com](https://slides.com/)
 - 🎬 [Watch the reveal.js video course (paid)](https://revealjs.com/course)
 
