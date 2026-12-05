@@ -98,7 +98,7 @@ export default class Overlay {
 
 		const iframe = this.dom.querySelector( 'iframe' );
 		iframe.addEventListener( 'load', event => {
-			this.dom.dataset.state = 'loaded';
+			if( this.dom ) this.dom.dataset.state = 'loaded';
 		}, false );
 		iframe.src = previewURL.href;
 		this.dom.querySelector( '.r-overlay-external' ).href = previewURL.href;
@@ -124,12 +124,27 @@ export default class Overlay {
 	 * @param {image|video} mediaType
 	 * @param {string} [fitMode] - the fit mode to use for the preview
 	 */
-	previewMedia( url, mediaType, fitMode ) {
+	previewMedia( url, mediaType, fitMode, mediaOptions = {} ) {
 
 		if( mediaType !== 'image' && mediaType !== 'video' ) {
 			console.warn( 'Please specify a valid media type to preview (image|video)' );
 			return;
 		}
+
+		if( typeof url !== 'string' ) return;
+		let previewURL;
+		try {
+			previewURL = new URL( url, document.baseURI );
+		}
+		catch( error ) {
+			return;
+		}
+		if( previewURL.protocol === 'file:' && window.location.protocol !== 'file:' ) return;
+		const isAllowedData = previewURL.protocol === 'data:' && (
+			( mediaType === 'image' && /^data:image\//i.test( previewURL.href ) ) ||
+			( mediaType === 'video' && /^data:video\//i.test( previewURL.href ) )
+		);
+		if( !['http:', 'https:', 'file:', 'blob:'].includes( previewURL.protocol ) && !isAllowedData ) return;
 
 		this.close();
 
@@ -153,15 +168,15 @@ export default class Overlay {
 			this.state = { previewImage: url, previewFit: fitMode }
 
 			const img = document.createElement( 'img', {} );
-			img.src = url;
+			img.src = previewURL.href;
 			contentElement.appendChild( img );
 
 			img.addEventListener( 'load', () => {
-				this.dom.dataset.state = 'loaded';
+				if( this.dom ) this.dom.dataset.state = 'loaded';
 			}, false );
 
 			img.addEventListener( 'error', () => {
-				this.dom.dataset.state = 'error';
+				if( this.dom ) this.dom.dataset.state = 'error';
 				contentElement.innerHTML =
 						`<span class="r-overlay-error">Unable to load image.</span>`
 			}, false );
@@ -180,20 +195,20 @@ export default class Overlay {
 			this.state = { previewVideo: url, previewFit: fitMode }
 
 			const video = document.createElement( 'video' );
-			video.autoplay = this.dom.dataset.previewAutoplay === 'false' ? false : true;
-			video.controls = this.dom.dataset.previewControls === 'false' ? false : true;
-			video.loop = this.dom.dataset.previewLoop === 'true' ? true : false;
-			video.muted = this.dom.dataset.previewMuted === 'true' ? true : false;
+			video.autoplay = mediaOptions.previewAutoplay === 'false' ? false : true;
+			video.controls = mediaOptions.previewControls === 'false' ? false : true;
+			video.loop = mediaOptions.previewLoop === 'true' ? true : false;
+			video.muted = mediaOptions.previewMuted === 'true' ? true : false;
 			video.playsInline = true;
-			video.src = url;
+			video.src = previewURL.href;
 			contentElement.appendChild( video );
 
 			video.addEventListener( 'loadeddata', () => {
-				this.dom.dataset.state = 'loaded';
+				if( this.dom ) this.dom.dataset.state = 'loaded';
 			}, false );
 
 			video.addEventListener( 'error', () => {
-				this.dom.dataset.state = 'error';
+				if( this.dom ) this.dom.dataset.state = 'error';
 				contentElement.innerHTML =
 					`<span class="r-overlay-error">Unable to load video.</span>`;
 			}, false );
@@ -218,9 +233,9 @@ export default class Overlay {
 
 	}
 
-	previewVideo( url, fitMode ) {
+	previewVideo( url, fitMode, mediaOptions ) {
 
-		this.previewMedia( url, 'video', fitMode );
+		this.previewMedia( url, 'video', fitMode, mediaOptions );
 
 	}
 
@@ -257,33 +272,57 @@ export default class Overlay {
 
 			this.createOverlay( 'r-overlay-help' );
 
-			let html = '<p class="title">Keyboard Shortcuts</p>';
-
-			let shortcuts = this.Reveal.keyboard.getShortcuts(),
-				bindings = this.Reveal.keyboard.getBindings();
-
-			html += '<table><th>KEY</th><th>ACTION</th>';
-			for( let key in shortcuts ) {
-				html += `<tr><td>${key}</td><td>${shortcuts[ key ]}</td></tr>`;
-			}
-
-			// Add custom key bindings that have associated descriptions
-			for( let binding in bindings ) {
-				if( bindings[binding].key && bindings[binding].description ) {
-					html += `<tr><td>${bindings[binding].key}</td><td>${bindings[binding].description}</td></tr>`;
-				}
-			}
-
-			html += '</table>';
-
 			this.viewport.innerHTML = `
 				<header class="r-overlay-header">
 					<button class="r-overlay-header-button r-overlay-close">Esc <span class="icon"></span></button>
 				</header>
 				<div class="r-overlay-content">
-					<div class="r-overlay-help-content">${html}</div>
+					<div class="r-overlay-help-content"></div>
 				</div>
 			`;
+
+			const helpContent = this.viewport.querySelector( '.r-overlay-help-content' );
+			const title = document.createElement( 'p' );
+			title.className = 'title';
+			title.textContent = 'Keyboard Shortcuts';
+			helpContent.appendChild( title );
+
+			const table = document.createElement( 'table' );
+			const headerRow = document.createElement( 'tr' );
+			const keyHeader = document.createElement( 'th' );
+			keyHeader.textContent = 'KEY';
+			const actionHeader = document.createElement( 'th' );
+			actionHeader.textContent = 'ACTION';
+			headerRow.appendChild( keyHeader );
+			headerRow.appendChild( actionHeader );
+			table.appendChild( headerRow );
+
+			const appendRow = ( keyText, actionText ) => {
+				const tr = document.createElement( 'tr' );
+				const tdKey = document.createElement( 'td' );
+				tdKey.textContent = keyText;
+				const tdAction = document.createElement( 'td' );
+				tdAction.textContent = actionText;
+				tr.appendChild( tdKey );
+				tr.appendChild( tdAction );
+				table.appendChild( tr );
+			};
+
+			let shortcuts = this.Reveal.keyboard.getShortcuts(),
+				bindings = this.Reveal.keyboard.getBindings();
+
+			for( let key in shortcuts ) {
+				appendRow( key, shortcuts[ key ] );
+			}
+
+			// Add custom key bindings that have associated descriptions
+			for( let binding in bindings ) {
+				if( bindings[binding].key && bindings[binding].description ) {
+					appendRow( bindings[binding].key, bindings[binding].description );
+				}
+			}
+
+			helpContent.appendChild( table );
 
 			this.dom.querySelector( '.r-overlay-close' ).addEventListener( 'click', event => {
 				this.close();
@@ -390,7 +429,7 @@ export default class Overlay {
 					}
 				}
 				if( url ) {
-					this.previewVideo( url, mediaTarget.dataset.previewFit );
+					this.previewVideo( url, mediaTarget.dataset.previewFit, mediaTarget.dataset );
 					event.preventDefault();
 				}
 			}
@@ -401,6 +440,10 @@ export default class Overlay {
 	destroy() {
 
 		this.close();
+		const slidesElement = this.Reveal.getSlidesElement();
+		if( slidesElement ) {
+			slidesElement.removeEventListener( 'click', this.onSlidesClicked );
+		}
 
 	}
 

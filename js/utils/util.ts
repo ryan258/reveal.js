@@ -7,7 +7,14 @@
  */
 export const extend = (a: Record<string, any>, b: Record<string, any>) => {
 	for (let i in b) {
-		a[i] = b[i];
+		if (
+			Object.prototype.hasOwnProperty.call(b, i) &&
+			i !== '__proto__' &&
+			i !== 'constructor' &&
+			i !== 'prototype'
+		) {
+			a[i] = b[i];
+		}
 	}
 
 	return a;
@@ -219,14 +226,29 @@ export const getQueryHash = (): Record<string, DeserializedValue> => {
 
 	// Basic deserialization
 	for (let i in query) {
-		let value = query[i];
-
-		query[i] = deserialize(unescape(value as string));
+		let value = query[i] as string;
+		try {
+			value = decodeURIComponent(value);
+		} catch {
+			// Preserve raw value if malformed percent-encoding
+		}
+		query[i] = deserialize(value);
 	}
 
-	// Do not accept new dependencies via query config to avoid
-	// the potential of malicious script injection
-	if (typeof query['dependencies'] !== 'undefined') delete query['dependencies'];
+	// Do not accept sensitive or injection-prone options via query config
+	for (const blocked of [
+		'dependencies',
+		'plugins',
+		'postMessage',
+		'postMessageEvents',
+		'autoAnimateEasing',
+		'parallaxBackgroundImage',
+		'__proto__',
+		'constructor',
+		'prototype',
+	]) {
+		if (typeof query[blocked] !== 'undefined') delete query[blocked];
+	}
 
 	return query;
 };
@@ -258,7 +280,7 @@ export const getRemainingHeight = (element: HTMLElement | null, height: number =
 		newHeight = height - (element.parentElement?.offsetHeight || 0);
 
 		// Restore the old height, just in case
-		element.style.height = oldHeight + 'px';
+		element.style.height = oldHeight;
 
 		// Clear the parent (.slide) height. .removeProperty works in IE9+
 		if (element.parentElement) {

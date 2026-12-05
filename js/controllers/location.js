@@ -17,6 +17,7 @@ export default class Location {
 		this.replaceStateTimestamp = 0;
 
 		this.onWindowHashChange = this.onWindowHashChange.bind( this );
+		this.writeURL = this.writeURL.bind( this );
 
 	}
 
@@ -29,6 +30,8 @@ export default class Location {
 	unbind() {
 
 		window.removeEventListener( 'hashchange', this.onWindowHashChange, false );
+		clearTimeout( this.writeURLTimeout );
+		clearTimeout( this.replaceStateTimeout );
 
 	}
 
@@ -63,9 +66,12 @@ export default class Location {
 			// Ensure the named link is a valid HTML id or data-id attribute
 			try {
 				const decodedName = decodeURIComponent( name );
+				const escapedName = typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+					? CSS.escape( decodedName )
+					: decodedName.replace( /["\\]/g, '\\$&' );
 				slide = (
 					document.getElementById( decodedName ) ||
-					document.querySelector( `[data-id="${decodedName}"]` )
+					document.querySelector( `[data-id="${escapedName}"]` )
 				).closest('.slides section');
 			}
 			catch ( error ) { }

@@ -462,7 +462,7 @@ interface RevealConfig {
 	 *
 	 * @defaultValue false
 	 */
-	showNotes?: boolean;
+	showNotes?: boolean | string;
 
 	/**
 	 * Flags if slides with data-visibility="hidden" should be kept visible
@@ -579,7 +579,7 @@ interface RevealConfig {
 	 *
 	 * @defaultValue null
 	 */
-	defaultTiming?: null;
+	defaultTiming?: number | null;
 
 	/**
 	 * Enable slide navigation via mouse wheel
@@ -691,7 +691,7 @@ interface RevealConfig {
 	 *
 	 * @defaultValue null
 	 */
-	view?: null | 'print' | 'scroll';
+	view?: null | 'print' | 'scroll' | 'reader';
 
 	/**
 	 * Adjusts the height of each slide in the scroll view.
@@ -731,7 +731,7 @@ interface RevealConfig {
 	 *
 	 * @defaultValue 435
 	 */
-	scrollActivationWidth?: number;
+	scrollActivationWidth?: number | null | false;
 
 	/**
 	 * The maximum number of pages a single slide can expand onto when printing
@@ -891,6 +891,7 @@ const defaultConfig: RevealConfig = {
 	showHiddenSlides: false,
 	autoPlayMedia: null,
 	preloadIframes: null,
+	preventIframeAutoFocus: false,
 	mouseWheel: false,
 	previewLinks: false,
 	viewDistance: 3,

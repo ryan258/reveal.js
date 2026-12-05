@@ -90,11 +90,17 @@ export default class Progress {
 
 		let slides = this.Reveal.getSlides();
 		let slidesTotal = slides.length;
-		let slideIndex = Math.floor( ( event.clientX / this.getMaxWidth() ) * slidesTotal );
+		if( slidesTotal === 0 ) return;
+
+		const rect = this.element.getBoundingClientRect();
+		const relativeX = event.clientX - rect.left;
+		let slideIndex = Math.floor( ( relativeX / this.getMaxWidth() ) * slidesTotal );
 
 		if( this.Reveal.getConfig().rtl ) {
-			slideIndex = slidesTotal - slideIndex;
+			slideIndex = slidesTotal - 1 - slideIndex;
 		}
+
+		slideIndex = Math.max( 0, Math.min( slideIndex, slidesTotal - 1 ) );
 
 		let targetIndices = this.Reveal.getIndices(slides[slideIndex]);
 		this.Reveal.slide( targetIndices.h, targetIndices.v );

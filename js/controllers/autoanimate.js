@@ -195,18 +195,18 @@ export default class AutoAnimate {
 			let delta = {
 				x: ( fromProps.x - toProps.x ) / presentationScale,
 				y: ( fromProps.y - toProps.y ) / presentationScale,
-				scaleX: fromProps.width / toProps.width,
-				scaleY: fromProps.height / toProps.height
+				scaleX: toProps.width ? fromProps.width / toProps.width : 1,
+				scaleY: toProps.height ? fromProps.height / toProps.height : 1
 			};
 
 			// Limit decimal points to avoid 0.0001px blur and stutter
 			delta.x = Math.round( delta.x * 1000 ) / 1000;
 			delta.y = Math.round( delta.y * 1000 ) / 1000;
 			delta.scaleX = Math.round( delta.scaleX * 1000 ) / 1000;
-			delta.scaleX = Math.round( delta.scaleX * 1000 ) / 1000;
+			delta.scaleY = Math.round( delta.scaleY * 1000 ) / 1000;
 
 			let translate = elementOptions.translate !== false && ( delta.x !== 0 || delta.y !== 0 ),
-				scale = elementOptions.scale !== false && ( delta.scaleX !== 0 || delta.scaleY !== 0 );
+				scale = elementOptions.scale !== false && ( delta.scaleX !== 1 || delta.scaleY !== 1 );
 
 			// No need to transform if nothing's changed
 			if( translate || scale ) {

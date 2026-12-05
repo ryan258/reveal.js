@@ -131,7 +131,10 @@ export default class Plugins {
 
 						// If the plugin returned a Promise, wait for it
 						if( promise && typeof promise.then === 'function' ) {
-							promise.then( afterPlugInitialized );
+							promise.then( afterPlugInitialized, err => {
+								console.error( `Reveal.js: plugin "${plugin.id || i}" failed to initialize`, err );
+								afterPlugInitialized();
+							} );
 						}
 						else {
 							afterPlugInitialized();

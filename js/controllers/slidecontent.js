@@ -157,7 +157,14 @@ export default class SlideContent {
 					else {
 						backgroundContent.style.backgroundImage = backgroundImage.split( ',' ).map( background => {
 							// Decode URL(s) that are already encoded first
-							let decoded = decodeURI(background.trim());
+							const trimmed = background.trim();
+							let decoded = trimmed;
+							try {
+								decoded = decodeURI( trimmed );
+							}
+							catch ( error ) {
+								// Keep raw URL if it contains an unencoded '%'
+							}
 							return `url(${encodeRFC3986URI(decoded)})`;
 						}).join( ',' );
 					}

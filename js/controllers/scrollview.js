@@ -53,6 +53,8 @@ export default class ScrollView {
 			presentationBackground = viewportStyles.background;
 		}
 
+		if( horizontalSlides.length === 0 ) return;
+
 		const pageElements = [];
 		const pageContainer = horizontalSlides[0].parentNode;
 
@@ -113,7 +115,7 @@ export default class ScrollView {
 			slide.setAttribute( 'data-index-v', v );
 
 			if( slide.slideBackgroundElement ) {
-				slide.slideBackgroundElement.remove( 'past', 'future' );
+				slide.slideBackgroundElement.classList.remove( 'past', 'future' );
 				contentContainer.insertBefore( slide.slideBackgroundElement, slide );
 			}
 
@@ -179,6 +181,14 @@ export default class ScrollView {
 			this.pendingScrollRaf = 0;
 		}
 
+		clearTimeout( this.hideProgressBarTimeout );
+		clearTimeout( this.storeScrollPositionTimeout );
+
+		if( this.cleanupProgressBarDrag ) {
+			this.cleanupProgressBarDrag();
+			this.cleanupProgressBarDrag = null;
+		}
+
 		this.removeProgressBar();
 
 		this.Reveal.getSlidesElement().innerHTML = this.slideHTMLBeforeActivation;
@@ -186,6 +196,14 @@ export default class ScrollView {
 		this.Reveal.setState( stateBeforeDeactivation );
 
 		this.slideHTMLBeforeActivation = null;
+
+	}
+
+	destroy() {
+
+		this.deactivate();
+		clearTimeout( this.hideProgressBarTimeout );
+		clearTimeout( this.storeScrollPositionTimeout );
 
 	}
 
@@ -244,6 +262,11 @@ export default class ScrollView {
 			document.removeEventListener( 'mousemove', handleDocumentMouseMove );
 			document.removeEventListener( 'mouseup', handleDocumentMouseUp );
 
+		};
+
+		this.cleanupProgressBarDrag = () => {
+			document.removeEventListener( 'mousemove', handleDocumentMouseMove );
+			document.removeEventListener( 'mouseup', handleDocumentMouseUp );
 		};
 
 		const handleMouseDown = ( event ) => {

@@ -451,7 +451,7 @@ export default class Backgrounds {
 				verticalOffsetMultiplier = this.Reveal.getConfig().parallaxBackgroundVertical;
 			}
 			else {
-				verticalOffsetMultiplier = ( backgroundHeight - slideHeight ) / ( verticalSlideCount-1 );
+				verticalOffsetMultiplier = verticalSlideCount > 1 ? ( backgroundHeight - slideHeight ) / ( verticalSlideCount-1 ) : 0;
 			}
 
 			verticalOffset = verticalSlideCount > 0 ?  verticalOffsetMultiplier * indices.v : 0;

@@ -67,6 +67,9 @@ export default class SlideNumber {
 
 		if ( typeof config.slideNumber === 'function' ) {
 			value = config.slideNumber( slide );
+			if ( typeof value === 'string' || typeof value === 'number' ) {
+				value = [ value ];
+			}
 		} else {
 			// Check if a custom number format is available
 			if( typeof config.slideNumber === 'string' ) {
@@ -115,7 +118,7 @@ export default class SlideNumber {
 	 */
 	formatNumber( a, delimiter, b, url = '#' + this.Reveal.location.getHash() ) {
 
-		if( typeof b === 'number' && !isNaN( b ) ) {
+		if( ( typeof b === 'number' && !isNaN( b ) ) || ( typeof b === 'string' && b.length > 0 ) ) {
 			return  `<a href="${url}">
 					<span class="slide-number-a">${a}</span>
 					<span class="slide-number-delimiter">${delimiter}</span>

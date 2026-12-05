@@ -98,6 +98,7 @@ export default function( revealElement, options ) {
 		// Auto slide properties
 		autoSlidePlayer,
 		autoSlideTimeout = 0,
+		scrollPreventionInterval = 0,
 		autoSlideStartTime = -1,
 		autoSlidePaused = false,
 
@@ -458,7 +459,8 @@ export default function( revealElement, options ) {
 	 */
 	function setupScrollPrevention() {
 
-		setInterval( () => {
+		clearInterval( scrollPreventionInterval );
+		scrollPreventionInterval = setInterval( () => {
 			if( !scrollView.isActive() && dom.wrapper.scrollTop !== 0 || dom.wrapper.scrollLeft !== 0 ) {
 				dom.wrapper.scrollTop = 0;
 				dom.wrapper.scrollLeft = 0;
@@ -627,6 +629,7 @@ export default function( revealElement, options ) {
 		dom.slides.removeEventListener( 'click', onSlidesClicked, false );
 		dom.slides.removeEventListener( 'transitionend', onTransitionEnd, false );
 		dom.pauseOverlay.removeEventListener( 'click', resume, false );
+		document.removeEventListener( 'visibilitychange', onPageVisibilityChange, false );
 
 	}
 
@@ -637,15 +640,28 @@ export default function( revealElement, options ) {
 	function destroy() {
 
 		initialized = false;
+		window.removeEventListener( 'load', layout, false );
+		clearInterval( scrollPreventionInterval );
+		scrollPreventionInterval = 0;
 
 		// There's nothing to destroy if this instance hasn't finished
 		// initializing
 		if( ready === false ) return;
 
+		ready = false;
+
 		removeEventListeners();
 		cancelAutoSlide();
 
+		if( autoSlidePlayer ) {
+			autoSlidePlayer.destroy();
+			autoSlidePlayer = null;
+		}
+
 		// Destroy controllers
+		overview.deactivate();
+		scrollView.destroy();
+		autoAnimate.reset();
 		notes.destroy();
 		focus.destroy();
 		overlay.destroy();
@@ -1093,7 +1109,8 @@ export default function( revealElement, options ) {
 	 */
 	function isVerticalStack( slide = currentSlide ) {
 
-		return slide.classList.contains( '.stack' ) || slide.querySelector( 'section' ) !== null;
+		if( !slide ) return false;
+		return slide.classList.contains( 'stack' ) || slide.querySelector( 'section' ) !== null;
 
 	}
 
@@ -2080,6 +2097,8 @@ export default function( revealElement, options ) {
 
 		}
 
+		if( totalCount <= 1 ) return 0;
+
 		return Math.min( pastCount / ( totalCount - 1 ), 1 );
 
 	}
@@ -2606,14 +2625,24 @@ export default function( revealElement, options ) {
 
 		// Make sure we're dealing with JSON
 		if( typeof data === 'string' && data.charAt( 0 ) === '{' && data.charAt( data.length - 1 ) === '}' ) {
-			data = JSON.parse( data );
+			try {
+				data = JSON.parse( data );
+			}
+			catch( error ) {
+				return;
+			}
 
 			// Check if the requested method can be found
-			if( data.method && typeof Reveal[data.method] === 'function' ) {
+			if(
+				data &&
+				typeof data.method === 'string' &&
+				Object.prototype.hasOwnProperty.call( Reveal, data.method ) &&
+				typeof Reveal[data.method] === 'function'
+			) {
 
 				if( POST_MESSAGE_METHOD_BLACKLIST.test( data.method ) === false ) {
 
-					const result = Reveal[data.method].apply( Reveal, data.args );
+					const result = Reveal[data.method].apply( Reveal, Array.isArray( data.args ) ? data.args : [] );
 
 					// Dispatch a postMessage event with the returned value from
 					// our method invocation for getter functions
@@ -2621,7 +2650,7 @@ export default function( revealElement, options ) {
 
 				}
 				else {
-					console.warn( 'reveal.js: "'+ data.method +'" is is blacklisted from the postMessage API' );
+					console.warn( 'reveal.js: "'+ data.method +'" is blacklisted from the postMessage API' );
 				}
 
 			}

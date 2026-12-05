@@ -12,6 +12,7 @@ export default class Keyboard {
 		// A key:value map of keyboard keys and descriptions of
 		// the actions they trigger
 		this.shortcuts = {};
+		this.customShortcuts = {};
 
 		// Holds custom key code mappings
 		this.bindings = {};
@@ -25,25 +26,29 @@ export default class Keyboard {
 	 */
 	configure( config, oldConfig ) {
 
+		this.shortcuts = {};
+
 		if( config.navigationMode === 'linear' ) {
-			this.shortcuts['&#8594;  ,  &#8595;  ,  SPACE  ,  N  ,  L  ,  J'] = 'Next slide';
-			this.shortcuts['&#8592;  ,  &#8593;  ,  P  ,  H  ,  K']           = 'Previous slide';
+			this.shortcuts['→  ,  ↓  ,  SPACE  ,  N  ,  L  ,  J'] = 'Next slide';
+			this.shortcuts['←  ,  ↑  ,  P  ,  H  ,  K']           = 'Previous slide';
 		}
 		else {
 			this.shortcuts['N  ,  SPACE']   = 'Next slide';
 			this.shortcuts['P  ,  Shift SPACE']             = 'Previous slide';
-			this.shortcuts['&#8592;  ,  H'] = 'Navigate left';
-			this.shortcuts['&#8594;  ,  L'] = 'Navigate right';
-			this.shortcuts['&#8593;  ,  K'] = 'Navigate up';
-			this.shortcuts['&#8595;  ,  J'] = 'Navigate down';
+			this.shortcuts['←  ,  H'] = 'Navigate left';
+			this.shortcuts['→  ,  L'] = 'Navigate right';
+			this.shortcuts['↑  ,  K'] = 'Navigate up';
+			this.shortcuts['↓  ,  J'] = 'Navigate down';
 		}
 
-		this.shortcuts['Alt + &#8592;/&#8593/&#8594;/&#8595;']        = 'Navigate without fragments';
-		this.shortcuts['Shift + &#8592;/&#8593/&#8594;/&#8595;']      = 'Jump to first/last slide';
+		this.shortcuts['Alt + ←/↑/→/↓']        = 'Navigate without fragments';
+		this.shortcuts['Shift + ←/↑/→/↓']      = 'Jump to first/last slide';
 		this.shortcuts['B  ,  .']                       = 'Pause';
 		this.shortcuts['F']                             = 'Fullscreen';
 		this.shortcuts['G']                             = 'Jump to slide';
 		this.shortcuts['ESC, O']                        = 'Slide overview';
+
+		Object.assign( this.shortcuts, this.customShortcuts );
 
 	}
 
@@ -116,6 +121,7 @@ export default class Keyboard {
 	 */
 	registerKeyboardShortcut( key, value ) {
 
+		this.customShortcuts[key] = value;
 		this.shortcuts[key] = value;
 
 	}
@@ -170,7 +176,7 @@ export default class Keyboard {
 		let keyCodeUsesModifier = [32, 37, 38, 39, 40, 63, 78, 80, 191].indexOf( event.keyCode ) !== -1;
 
 		// Prevent all other events when a modifier is pressed
-		let unusedModifier = 	!( keyCodeUsesModifier && event.shiftKey || event.altKey ) &&
+		let unusedModifier = 	!( keyCodeUsesModifier && ( event.shiftKey || event.altKey ) && !event.ctrlKey && !event.metaKey ) &&
 								( event.shiftKey || event.altKey || event.ctrlKey || event.metaKey );
 
 		// Disregard the event if there's a focused element or a

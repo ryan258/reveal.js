@@ -75,6 +75,7 @@ export default class Pointer {
 
 	destroy() {
 
+		clearTimeout( this.cursorInactiveTimeout );
 		this.showCursor();
 
 		document.removeEventListener( 'wheel', this.onDocumentMouseScroll, false );
@@ -111,7 +112,9 @@ export default class Pointer {
 
 			this.lastMouseWheelStep = Date.now();
 
-			let delta = event.detail || -event.wheelDelta;
+			let delta = typeof event.deltaY === 'number' && event.deltaY !== 0
+				? event.deltaY
+				: ( event.detail || -event.wheelDelta );
 			if( delta > 0 ) {
 				this.Reveal.next();
 			}

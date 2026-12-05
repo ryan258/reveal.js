@@ -5,7 +5,7 @@ export const HORIZONTAL_BACKGROUNDS_SELECTOR = '.backgrounds>.slide-background';
 
 // Methods that may not be invoked via the postMessage API
 export const POST_MESSAGE_METHOD_BLACKLIST =
-	/registerPlugin|registerKeyboardShortcut|addKeyBinding|addEventListener|showPreview|previewIframe/;
+	/^(registerPlugin|registerKeyboardShortcut|addKeyBinding|addEventListener|removeEventListener|on|off|showPreview|previewIframe|previewImage|previewVideo|previewMedia|configure|destroy|dispatchEvent|initialize)$/;
 
 // Regex for retrieving the fragment style from a class attribute
 export const FRAGMENT_STYLE_REGEX =

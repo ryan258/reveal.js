@@ -48,7 +48,7 @@ Reveal.initialize = (options?: RevealConfig) => {
 	Object.assign(Reveal, new Deck(revealElement, options));
 
 	// Invoke any enqueued API calls
-	enqueuedAPICalls.map((method) => method(Reveal as RevealApi));
+	enqueuedAPICalls.splice(0).forEach((method) => method(Reveal as RevealApi));
 
 	return Reveal.initialize();
 };

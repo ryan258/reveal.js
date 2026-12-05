@@ -126,7 +126,10 @@ export default class JumpToSlide {
 	 */
 	search( query ) {
 
-		const regex = new RegExp( '\\b' + query.trim() + '\\b', 'i' );
+		const escapedQuery = query.trim().replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
+		if( !escapedQuery ) return null;
+
+		const regex = new RegExp( '\\b' + escapedQuery + '\\b', 'i' );
 
 		const slide = this.Reveal.getSlides().find( ( slide ) => {
 			return regex.test( slide.innerText );
@@ -161,6 +164,7 @@ export default class JumpToSlide {
 
 	destroy() {
 
+		clearTimeout( this.jumpTimeout );
 		this.jumpInput.removeEventListener( 'input', this.onInput );
 		this.jumpInput.removeEventListener( 'keydown', this.onKeyDown );
 		this.jumpInput.removeEventListener( 'blur', this.onBlur );

@@ -20,6 +20,8 @@ export default class Playback {
 
 		// Flags if we are currently playing
 		this.playing = false;
+		this.animationFrameId = 0;
+		this.animate = this.animate.bind( this );
 
 		// Current progress on a 0-1 range
 		this.progress = 0;
@@ -75,7 +77,7 @@ export default class Playback {
 		this.render();
 
 		if( this.playing ) {
-			requestAnimationFrame( this.animate.bind( this ) );
+			this.animationFrameId = requestAnimationFrame( this.animate );
 		}
 
 	}
@@ -155,6 +157,10 @@ export default class Playback {
 	destroy() {
 
 		this.playing = false;
+		if( this.animationFrameId ) {
+			cancelAnimationFrame( this.animationFrameId );
+			this.animationFrameId = 0;
+		}
 
 		if( this.canvas.parentNode ) {
 			this.container.removeChild( this.canvas );

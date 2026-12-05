@@ -109,11 +109,16 @@ export default class Fragments {
 			if( fragment.hasAttribute( 'data-fragment-index' ) ) {
 				let index = parseInt( fragment.getAttribute( 'data-fragment-index' ), 10 );
 
-				if( !ordered[index] ) {
-					ordered[index] = [];
-				}
+				if( !isNaN( index ) && index >= 0 ) {
+					if( !ordered[index] ) {
+						ordered[index] = [];
+					}
 
-				ordered[index].push( fragment );
+					ordered[index].push( fragment );
+				}
+				else {
+					unordered.push( [ fragment ] );
+				}
 			}
 			else {
 				unordered.push( [ fragment ] );

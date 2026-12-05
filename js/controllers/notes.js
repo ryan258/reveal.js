@@ -102,6 +102,8 @@ export default class Notes {
 	 */
 	getSlideNotes( slide = this.Reveal.getCurrentSlide() ) {
 
+		if( !slide ) return null;
+
 		// Notes can be specified via the data-notes attribute...
 		if( slide.hasAttribute( 'data-notes' ) ) {
 			return slide.getAttribute( 'data-notes' );
@@ -109,7 +111,7 @@ export default class Notes {
 
 		// ... or using <aside class="notes"> elements
 		let notesElements = slide.querySelectorAll( 'aside.notes' );
-		if( notesElements ) {
+		if( notesElements.length > 0 ) {
 			return Array.from(notesElements).map( notesElement => notesElement.innerHTML ).join( '\n' );
 		}
 
