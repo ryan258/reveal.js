@@ -2,6 +2,8 @@
 
 `reveal.js` is more than a slide deck library—it's a programmable, web-native stage powered by HTML, CSS, Markdown, code highlighting, Auto-Animate, Scroll View, Speaker Notes, Math typesetting, PDF export, `@revealjs/react`, and an experimental zero-build Web Components engine in [`wc/`](../wc/README.md). Below are 101 concrete ways to put it to work—both to build products/income and to have fun on the web.
 
+> **Interactive Demos:** Explore runnable decks built from this guide in [`examples/101-ways/index.html`](../examples/101-ways/index.html) (SaaS ROI pitch, Choose-Your-Own-Adventure, Insertion Sort visualizer, Trivia Night host, and Scrollytelling report).
+
 ---
 
 ## Part I: For Profit — Products, Consulting & Client Work

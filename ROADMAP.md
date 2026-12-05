@@ -32,6 +32,15 @@ This roadmap tracks the current state of this `reveal.js` repository and planned
 - Implemented Shadow DOM chrome, Light DOM slides with native `inert` management, native `<dialog>` modals (Help, Jump, Search), `BroadcastChannel` Speaker View (`wc/speaker.html`), CSS Scroll Snap Scroll View, Overview grid, View Transitions support, and CSS-layer themes (`obsidian.css`, `paper.css`).
 - Added Node-native unit tests for grid navigation and hash routing (`wc/test/navigation.test.js`).
 
+### 101 Ways Interactive Demos (`examples/101-ways/`)
+- Added a showcase index ([`examples/101-ways/index.html`](examples/101-ways/index.html)) and five runnable demo decks built from [`docs/101-ways-to-use-this-project-for-fun-and-profit.md`](docs/101-ways-to-use-this-project-for-fun-and-profit.md):
+  - `saas-roi-pitch.html` — B2B pitch deck with a live ROI slider calculator, vertical investor data room, `RevealHighlight` code walkthrough, and `RevealNotes`.
+  - `choose-your-own-adventure.html` — Branching sci-fi mystery using hash-based slide ID routing, persistent inventory state, and four endings.
+  - `algorithm-visualizer.html` — Pure `data-auto-animate` Insertion Sort bar visualizer with synchronized code line highlights and complexity breakdown.
+  - `trivia-night.html` — Horizontal questions, vertical answer reveals, live team scoreboard, pausable countdown timer, `T` key toggle via `addKeyBinding`, and host notes.
+  - `scrollytelling-report.html` — Narrative performance report using `view: 'scroll'`, `scrollSnap: 'proximity'`, Auto-Animate metric bars, and print-ready styling.
+- Linked the interactive showcase from `docs/101-ways-to-use-this-project-for-fun-and-profit.md` and `README.md`.
+
 ---
 
 ## Next Up

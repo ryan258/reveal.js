@@ -23,6 +23,7 @@ Want to create reveal.js presentation in a graphical editor? Try <https://slides
 - 👀 [View the demo presentation](https://revealjs.com/demo)
 - 📖 [Read the documentation](https://revealjs.com/markup/)
 - 💡 [101 Ways to Use reveal.js for Fun and Profit](docs/101-ways-to-use-this-project-for-fun-and-profit.md)
+- 🎮 [101 Ways Interactive Demos (`examples/101-ways/`)](examples/101-ways/index.html)
 - 🗺 [Project Roadmap](ROADMAP.md)
 - ⚛️ [React Wrapper (`@revealjs/react`)](react/README.md)
 - 🧩 [Zero-Build Web Components Prototype (`wc/`)](wc/README.md)
