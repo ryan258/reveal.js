@@ -23,8 +23,22 @@ Want to create reveal.js presentation in a graphical editor? Try <https://slides
 - 👀 [View the demo presentation](https://revealjs.com/demo)
 - 📖 [Read the documentation](https://revealjs.com/markup/)
 - 💡 [101 Ways to Use reveal.js for Fun and Profit](docs/101-ways-to-use-this-project-for-fun-and-profit.md)
+- 🗺 [Project Roadmap](ROADMAP.md)
+- ⚛️ [React Wrapper (`@revealjs/react`)](react/README.md)
+- 🧩 [Zero-Build Web Components Prototype (`wc/`)](wc/README.md)
 - 🖌 [Try the visual editor for reveal.js at Slides.com](https://slides.com/)
 - 🎬 [Watch the reveal.js video course (paid)](https://revealjs.com/course)
+
+### Local development & verification
+
+```bash
+npm run build                        # Build core JS, styles, themes, plugins, and .d.ts files
+npm run typecheck                    # Typecheck TypeScript sources
+npm run typecheck:types              # Verify published type declarations & plugin imports
+npm test                             # Run QUnit browser test suite (including security & lifecycle tests)
+npm run react:build && npm run react:test  # Build and test @revealjs/react
+node --test wc/test/navigation.test.js     # Run Web Components navigation & router unit tests
+```
 
 ---
 

@@ -1,6 +1,6 @@
 # 101 Ways to Use reveal.js for Fun and Profit
 
-`reveal.js` is more than a slide deck library—it's a programmable, web-native stage powered by HTML, CSS, Markdown, code highlighting, Auto-Animate, Scroll View, Speaker Notes, Math typesetting, PDF export, and `@revealjs/react`. Below are 101 concrete ways to put it to work—both to build products/income and to have fun on the web.
+`reveal.js` is more than a slide deck library—it's a programmable, web-native stage powered by HTML, CSS, Markdown, code highlighting, Auto-Animate, Scroll View, Speaker Notes, Math typesetting, PDF export, `@revealjs/react`, and an experimental zero-build Web Components engine in [`wc/`](../wc/README.md). Below are 101 concrete ways to put it to work—both to build products/income and to have fun on the web.
 
 ---
 
@@ -9,7 +9,7 @@
 1. **Interactive Sales Pitch Decks** — Replace static PDFs with live product demos embedded via `data-background-iframe` and `data-background-interactive`.
 2. **Self-Service Investor Data Room Decks** — Ship a version-controlled pitch deck with vertical drill-down slides for financials, unit economics, and technical architecture.
 3. **Paid Technical Workshops & Bootcamps** — Use `RevealHighlight` step-by-step line highlighting (`data-line-numbers="1|3-5|7"`) to walk paying students through code without switching windows.
-4. **Sellable Slide Theme Packs** — Design and sell custom Sass themes (`css/theme/source/*.scss`) for agencies, startups, and conference speakers.
+4. **Sellable Slide Theme Packs** — Design and sell custom Sass themes (`css/theme/*.scss`) for agencies, startups, and conference speakers.
 5. **Client Architecture Proposals** — Combine Mermaid/SVG diagrams with `data-auto-animate` to visually morph "current state" into "proposed state" during contract pitches.
 6. **White-Label Agency Reporting Decks** — Generate monthly SEO, analytics, or sprint-review decks from templates and export crisp PDFs via `?view=print`.
 7. **Interactive Product Onboarding Tours** — Embed `@revealjs/react` `<Deck>` inside a SaaS app for guided, keyboard-friendly feature walkthroughs.
@@ -42,7 +42,7 @@
 29. **Academic Lecture Series** — Maintain an entire semester of lectures in Markdown files, versioned in Git, with instant student-accessible HTML and PDF exports.
 30. **Research Paper Companion Decks** — Link directly to interactive charts, WebGL demos, and LaTeX proofs alongside your arXiv preprint.
 31. **API Workshop Sandboxes** — Embed live CodePen, StackBlitz, or Swagger UI iframes right inside slides so attendees test endpoints without losing context.
-32. **Hardware / IoT Demo Kiosks** — Drive a reveal.js presentation on a Raspberry Pi via the `postMessage` API triggered by physical buttons, RFID tags, or sensors.
+32. **Hardware / IoT Demo Kiosks** — Drive a reveal.js presentation on a Raspberry Pi via the `postMessage` API (locked down with `postMessageOrigin`) triggered by physical buttons, RFID tags, or sensors.
 33. **Multi-Language Presentation Decks** — Generate localized decks from a single YAML/JSON translation file using the React wrapper or a build script.
 34. **Accessibility-First Slide Publishing** — Ship semantic HTML slides with keyboard navigation, screen-reader landmarks, and high-contrast custom themes.
 35. **Trade Show Booth Attract Loops** — Set `autoSlide: 5000`, `loop: true`, and `controls: false` for a silky-smooth, zero-maintenance booth display.
