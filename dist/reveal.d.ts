@@ -86,7 +86,7 @@ declare const Reveal: {
 		 * @param  slide
 		 * @see {@link sync}
 		 */
-		syncSlide(slide: HTMLElement): void;
+		syncSlide(slide?: HTMLElement): void;
 
 		/**
 		 * Formats the fragments on the given slide so that they have
@@ -96,7 +96,7 @@ declare const Reveal: {
 		 * @param slide
 		 * @returns a list of the HTML fragments that were synced
 		 */
-		syncFragments(slide: HTMLElement): HTMLElement[];
+		syncFragments(slide?: HTMLElement): HTMLElement[];
 
 		/**
 		 * Removes hidden slides (data-visibility="hidden") from the DOM.
@@ -403,7 +403,55 @@ declare const Reveal: {
 		 *
 		 * @returns true if being used to print a PDF, false otherwise
 		 */
-		isPrintingPDF(): boolean;
+		isPrintView(): boolean;
+
+		/**
+		 * Checks if the scroll view is currently active.
+		 */
+		isScrollView(): boolean;
+
+		/**
+		 * Checks if the overlay is currently open.
+		 */
+		isOverlayOpen(): boolean;
+
+		/**
+		 * Checks if the current or specified slide is a vertical stack.
+		 */
+		isVerticalStack(slide?: HTMLElement): boolean;
+
+		/**
+		 * Toggles the scroll view.
+		 */
+		toggleScrollView(override?: boolean): void;
+
+		/**
+		 * Toggles the jump-to-slide input.
+		 */
+		toggleJumpToSlide(override?: boolean): void;
+
+		/**
+		 * Opens a preview overlay for an iframe, image, or video.
+		 */
+		previewIframe(url: string): void;
+		previewImage(url: string, fitMode?: string): void;
+		previewVideo(url: string, fitMode?: string): void;
+
+		/**
+		 * Starts or stops embedded media content inside an element.
+		 */
+		startEmbeddedContent(element: HTMLElement): void;
+		stopEmbeddedContent(element: HTMLElement, options?: { unloadIframes?: boolean }): void;
+
+		/**
+		 * Checks whether auto-animate should run between two slides.
+		 */
+		shouldAutoAnimateBetween(fromSlide: HTMLElement, toSlide: HTMLElement): boolean;
+
+		/**
+		 * Sets the active scroll page in scroll view.
+		 */
+		setCurrentScrollPage(slide: HTMLElement, h: number, v?: number): void;
 
 		/**
 		 * Checks if reveal.js has been loaded and is ready for use
@@ -711,7 +759,7 @@ declare const Reveal: {
 		 *
 		 * @returns a key:value hash of all query params
 		 */
-		getQueryHash(): Record<string, string>;
+		getQueryHash(): Record<string, string | number | boolean | null>;
 
 		/**
 		 * Return a hash URL that will resolve to the given slide location.

@@ -194,8 +194,10 @@ function B(e, t) {
 		for (; --i >= 0 && n[i] === "\\";) r = !r;
 		return r ? "|" : " |";
 	}).split(o.splitPipe), r = 0;
-	if (n[0].trim() || n.shift(), n.length > 0 && !n.at(-1)?.trim() && n.pop(), t) if (n.length > t) n.splice(t);
-	else for (; n.length < t;) n.push("");
+	if (n[0].trim() || n.shift(), n.length > 0 && !n.at(-1)?.trim() && n.pop(), t) {
+		if (n.length > t) n.splice(t);
+		else for (; n.length < t;) n.push("");
+	}
 	for (; r < n.length; r++) n[r] = n[r].trim().replace(o.slashPipe, "|");
 	return n;
 }
@@ -335,7 +337,8 @@ ${c}` : c;
 					let t = u, a = t.raw + "\n" + e.join("\n"), o = this.blockquote(a);
 					i[i.length - 1] = o, n = n.substring(0, n.length - t.raw.length) + o.raw, r = r.substring(0, r.length - t.text.length) + o.text;
 					break;
-				} else if (u?.type === "list") {
+				}
+				if (u?.type === "list") {
 					let t = u, a = t.raw + "\n" + e.join("\n"), o = this.list(a);
 					i[i.length - 1] = o, n = n.substring(0, n.length - u.raw.length) + o.raw, r = r.substring(0, r.length - t.raw.length) + o.raw, e = a.substring(i.at(-1).raw.length).split("\n");
 					continue;
@@ -583,7 +586,8 @@ ${c}` : c;
 				if (a = [...i].length, r[3] || r[4]) {
 					o += a;
 					continue;
-				} else if ((r[5] || r[6]) && n % 3 && !((n + a) % 3)) {
+				}
+				if ((r[5] || r[6]) && n % 3 && !((n + a) % 3)) {
 					s += a;
 					continue;
 				}
@@ -720,7 +724,7 @@ ${c}` : c;
 			block: F.normal,
 			inline: I.normal
 		};
-		this.options.pedantic ? (n.block = F.pedantic, n.inline = I.pedantic) : this.options.gfm && (n.block = F.gfm, this.options.breaks ? n.inline = I.breaks : n.inline = I.gfm), this.tokenizer.rules = n;
+		this.options.pedantic ? (n.block = F.pedantic, n.inline = I.pedantic) : this.options.gfm && (n.block = F.gfm, n.inline = this.options.breaks ? I.breaks : I.gfm), this.tokenizer.rules = n;
 	}
 	static get rules() {
 		return {
@@ -801,10 +805,10 @@ ${c}` : c;
 			}
 			let i = e;
 			if (this.options.extensions?.startBlock) {
-				let t = Infinity, n = e.slice(1), r;
+				let t = 1 / 0, n = e.slice(1), r;
 				this.options.extensions.startBlock.forEach((e) => {
 					r = e.call({ lexer: this }, n), typeof r == "number" && r >= 0 && (t = Math.min(t, r));
-				}), t < Infinity && t >= 0 && (i = e.substring(0, t + 1));
+				}), t < 1 / 0 && t >= 0 && (i = e.substring(0, t + 1));
 			}
 			if (this.state.top && (r = this.tokenizer.paragraph(i))) {
 				let a = t.at(-1);
@@ -822,7 +826,8 @@ ${c}` : c;
 				if (this.options.silent) {
 					console.error(t);
 					break;
-				} else throw Error(t);
+				}
+				throw Error(t);
 			}
 		}
 		return this.state.top = !0, t;
@@ -893,10 +898,10 @@ ${c}` : c;
 			}
 			let i = e;
 			if (this.options.extensions?.startInline) {
-				let t = Infinity, n = e.slice(1), r;
+				let t = 1 / 0, n = e.slice(1), r;
 				this.options.extensions.startInline.forEach((e) => {
 					r = e.call({ lexer: this }, n), typeof r == "number" && r >= 0 && (t = Math.min(t, r));
-				}), t < Infinity && t >= 0 && (i = e.substring(0, t + 1));
+				}), t < 1 / 0 && t >= 0 && (i = e.substring(0, t + 1));
 			}
 			if (r = this.tokenizer.inlineText(i)) {
 				e = e.substring(r.raw.length), r.raw.slice(-1) !== "_" && (o = r.raw.slice(-1)), a = !0;
@@ -909,7 +914,8 @@ ${c}` : c;
 				if (this.options.silent) {
 					console.error(t);
 					break;
-				} else throw Error(t);
+				}
+				throw Error(t);
 			}
 		}
 		return t;
@@ -1209,13 +1215,13 @@ ${e}</tr>
 	constructor(e) {
 		this.options = e || t;
 	}
-	static passThroughHooks = new Set([
+	static passThroughHooks = /* @__PURE__ */ new Set([
 		"preprocess",
 		"postprocess",
 		"processAllTokens",
 		"emStrongMask"
 	]);
-	static passThroughHooksRespectAsync = new Set([
+	static passThroughHooksRespectAsync = /* @__PURE__ */ new Set([
 		"preprocess",
 		"postprocess",
 		"processAllTokens"
@@ -1269,7 +1275,7 @@ ${e}</tr>
 			default: {
 				let e = r;
 				this.defaults.extensions?.childTokens?.[e.type] ? this.defaults.extensions.childTokens[e.type].forEach((r) => {
-					let i = e[r].flat(Infinity);
+					let i = e[r].flat(1 / 0);
 					n = n.concat(this.walkTokens(i, t));
 				}) : e.tokens && (n = n.concat(this.walkTokens(e.tokens, t)));
 			}
@@ -1334,14 +1340,14 @@ ${e}</tr>
 					if (!(n in t)) throw Error(`hook '${n}' does not exist`);
 					if (["options", "block"].includes(n)) continue;
 					let r = n, i = e.hooks[r], a = t[r];
-					J.passThroughHooks.has(n) ? t[r] = (e) => {
+					t[r] = J.passThroughHooks.has(n) ? (e) => {
 						if (this.defaults.async && J.passThroughHooksRespectAsync.has(n)) return (async () => {
 							let n = await i.call(t, e);
 							return a.call(t, n);
 						})();
 						let r = i.call(t, e);
 						return a.call(t, r);
-					} : t[r] = (...e) => {
+					} : (...e) => {
 						if (this.defaults.async) return (async () => {
 							let n = await i.apply(t, e);
 							return n === !1 && (n = await a.apply(t, e)), n;
@@ -1488,7 +1494,7 @@ function Ge({ config: e = 2 } = {}) {
 }
 //#endregion
 //#region plugin/markdown/plugin.js
-var Ke = "\r?\n---\r?\n", qe = null, Je = "^s*notes?:", Ye = "\\.element\\s*?(.+?)$", Xe = "\\.slide:\\s*?(\\S.+?)$", Q = "__SCRIPT_END__", $ = /\[\s*((\d*):)?\s*([\s\d,|-]*)\]/, Ze = {
+var Ke = "\r?\n---\r?\n", qe = null, Je = "^\\s*notes?:", Ye = "\\.element\\s*?(.+?)$", Xe = "\\.slide:\\s*?(\\S.+?)$", Q = "__SCRIPT_END__", $ = /\[\s*((\d*):)?\s*([\s\d,|-]*)\]/, Ze = {
 	"&": "&amp;",
 	"<": "&lt;",
 	">": "&gt;",
@@ -1510,7 +1516,7 @@ var Ke = "\r?\n---\r?\n", qe = null, Je = "^s*notes?:", Ye = "\\.element\\s*?(.+
 		let t = e.attributes, n = [];
 		for (let e = 0, r = t.length; e < r; e++) {
 			let r = t[e].name, i = t[e].value;
-			/data\-(markdown|separator|vertical|notes)/gi.test(r) || (i ? n.push(r + "=\"" + i + "\"") : n.push(r));
+			/data\-(markdown|separator|vertical|notes)/gi.test(r) || (i ? n.push(r + "=\"" + f(i) + "\"") : n.push(r));
 		}
 		return n.join(" ");
 	}
@@ -1521,12 +1527,18 @@ var Ke = "\r?\n---\r?\n", qe = null, Je = "^s*notes?:", Ye = "\\.element\\s*?(.+
 	function a(e, n) {
 		n = i(n);
 		let r = e.split(new RegExp(n.notesSeparator, "mgi"));
-		return r.length === 2 && t && (e = r[0] + "<aside class=\"notes\">" + t.parse(r[1].trim()) + "</aside>"), e = e.replace(/<\/script>/g, Q), "<script type=\"text/template\">" + e + "<\/script>";
+		return r.length === 2 && t && (e = r[0] + "<aside class=\"notes\">" + t.parse(r[1].trim()) + "</aside>"), e = e.replace(/<\/script\s*>/gi, Q), "<script type=\"text/template\">" + e + "<\/script>";
 	}
 	function o(e, t) {
 		t = i(t);
 		let n = RegExp(t.separator + (t.verticalSeparator ? "|" + t.verticalSeparator : ""), "mg"), r = new RegExp(t.separator), o, s = 0, c, l = !0, u, d = [];
-		for (; o = n.exec(e);) c = r.test(o[0]), !c && l && d.push([]), u = e.substring(s, o.index), c && l ? d.push(u) : d[d.length - 1].push(u), s = n.lastIndex, l = c;
+		for (; o = n.exec(e);) {
+			if (o[0].length === 0) {
+				n.lastIndex++;
+				continue;
+			}
+			c = r.test(o[0]), !c && l && d.push([]), u = e.substring(s, o.index), c && l ? d.push(u) : d[d.length - 1].push(u), s = n.lastIndex, l = c;
+		}
 		(l ? d : d[d.length - 1]).push(e.substring(s));
 		let f = "";
 		for (let e = 0, n = d.length; e < n; e++) d[e] instanceof Array ? (f += "<section " + t.attributes + ">", d[e].forEach(function(e) {
@@ -1538,15 +1550,15 @@ var Ke = "\r?\n---\r?\n", qe = null, Je = "^s*notes?:", Ye = "\\.element\\s*?(.+
 		return new Promise(function(t) {
 			let i = [];
 			[].slice.call(e.querySelectorAll("section[data-markdown]:not([data-markdown-parsed])")).forEach(function(e, t) {
-				e.getAttribute("data-markdown").length ? i.push(c(e).then(function(t, n) {
+				e.getAttribute("data-markdown").length ? i.push(c(e).then(function({ xhr: t }) {
 					e.outerHTML = o(t.responseText, {
 						separator: e.getAttribute("data-separator"),
 						verticalSeparator: e.getAttribute("data-separator-vertical"),
 						notesSeparator: e.getAttribute("data-separator-notes"),
 						attributes: r(e)
 					});
-				}, function(t, n) {
-					e.outerHTML = "<section data-state=\"alert\">ERROR: The attempt to fetch " + n + " failed with HTTP status " + t.status + ".Check your browser's JavaScript console for more details.<p>Remember that you need to serve the presentation HTML from a HTTP server.</p></section>";
+				}, function({ xhr: t, url: n }) {
+					e.outerHTML = "<section data-state=\"alert\">ERROR: The attempt to fetch " + f(n || "") + " failed with HTTP status " + t.status + ".Check your browser's JavaScript console for more details.<p>Remember that you need to serve the presentation HTML from a HTTP server.</p></section>";
 				})) : e.outerHTML = o(n(e), {
 					separator: e.getAttribute("data-separator"),
 					verticalSeparator: e.getAttribute("data-separator-vertical"),
@@ -1560,12 +1572,21 @@ var Ke = "\r?\n---\r?\n", qe = null, Je = "^s*notes?:", Ye = "\\.element\\s*?(.+
 		return new Promise(function(t, n) {
 			let r = new XMLHttpRequest(), i = e.getAttribute("data-markdown"), a = e.getAttribute("data-charset");
 			a !== null && a !== "" && r.overrideMimeType("text/html; charset=" + a), r.onreadystatechange = function(e, r) {
-				r.readyState === 4 && (r.status >= 200 && r.status < 300 || r.status === 0 ? t(r, i) : n(r, i));
+				r.readyState === 4 && (r.status >= 200 && r.status < 300 || r.status === 0 ? t({
+					xhr: r,
+					url: i
+				}) : n({
+					xhr: r,
+					url: i
+				}));
 			}.bind(this, e, r), r.open("GET", i, !0);
 			try {
 				r.send();
 			} catch (e) {
-				console.warn("Failed to get the Markdown file " + i + ". Make sure that the presentation and the file are served by a HTTP server and the file can be found there. " + e), t(r, i);
+				console.warn("Failed to get the Markdown file " + i + ". Make sure that the presentation and the file are served by a HTTP server and the file can be found there. " + e), n({
+					xhr: r,
+					url: i
+				});
 			}
 		});
 	}
@@ -1595,7 +1616,7 @@ var Ke = "\r?\n---\r?\n", qe = null, Je = "^s*notes?:", Ye = "\\.element\\s*?(.+
 					}
 				}
 				let s = e;
-				o.nodeName === "section" && (s = o, n = o), (typeof o.setAttribute == "function" || o.nodeType === Node.COMMENT_NODE) && u(s, o, n, r, i);
+				o.nodeName === "SECTION" && (s = o, n = o), (typeof o.setAttribute == "function" || o.nodeType === Node.COMMENT_NODE) && u(s, o, n, r, i);
 			}
 		}
 		if (t.nodeType === Node.COMMENT_NODE) {
@@ -1608,7 +1629,7 @@ var Ke = "\r?\n---\r?\n", qe = null, Je = "^s*notes?:", Ye = "\\.element\\s*?(.+
 		return [].slice.call(r).forEach(function(e) {
 			e.setAttribute("data-markdown-parsed", !0);
 			let r = e.querySelector("aside.notes"), i = n(e);
-			e.innerHTML = t ? t.parse(i) : i, u(e, e, null, e.getAttribute("data-element-attributes") || e.parentNode.getAttribute("data-element-attributes") || Ye, e.getAttribute("data-attributes") || e.parentNode.getAttribute("data-attributes") || Xe), r && e.appendChild(r);
+			e.innerHTML = t ? t.parse(i) : i, u(e, e, null, e.getAttribute("data-element-attributes") || e.parentNode?.getAttribute?.("data-element-attributes") || Ye, e.getAttribute("data-attributes") || e.parentNode?.getAttribute?.("data-attributes") || Xe), r && e.appendChild(r);
 		}), Promise.resolve();
 	}
 	function f(e) {
@@ -1624,7 +1645,7 @@ var Ke = "\r?\n---\r?\n", qe = null, Je = "^s*notes?:", Ye = "\\.element\\s*?(.+
 					let e = n.match($)[2];
 					e && (r = `data-ln-start-from="${e.trim()}"`), i = n.match($)[3].trim(), i = `data-line-numbers="${i}"`, n = n.replace($, "").trim();
 				}
-				return e = f(e), `<pre><code ${i} ${r} class="${n}">${e}</code></pre>`;
+				return e = f(e), n = f(n), `<pre><code ${i} ${r} class="${n}">${e}</code></pre>`;
 			} };
 			return i === !0 && !r && (c.listitem = function(e) {
 				return `<li class="fragment">${e.tokens ? this.parser.parseInline(e.tokens) : e.text || ""}</li>`;
