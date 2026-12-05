@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link rel="icon" href="data:," />
+		<title>101 Ways Demos | reveal.js</title>
+		<style>
+			:root {
+				color-scheme: dark;
+				--bg: #090d16;
+				--surface: #111827;
+				--surface-hover: #172133;
+				--border: rgba(241, 245, 249, 0.14);
+				--fg: #f1f5f9;
+				--muted: #94a3b8;
+				--accent: #38bdf8;
+				--profit: #34d399;
+				--fun: #c084fc;
+				--ops: #fbbf24;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				min-height: 100dvh;
+				font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+				background:
+					radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 38%),
+					radial-gradient(circle at 85% 20%, rgba(192, 132, 252, 0.12), transparent 40%),
+					var(--bg);
+				color: var(--fg);
+				line-height: 1.55;
+			}
+			.skip-link {
+				position: absolute;
+				left: 1rem;
+				top: -4rem;
+				background: var(--accent);
+				color: #031525;
+				padding: 0.5rem 0.9rem;
+				border-radius: 0.5rem;
+				font-weight: 600;
+				text-decoration: none;
+			}
+			.skip-link:focus {
+				top: 1rem;
+			}
+			header,
+			main,
+			footer {
+				max-width: 68rem;
+				margin: 0 auto;
+				padding: 1.5rem 1.25rem;
+			}
+			header {
+				padding-top: 3rem;
+				padding-bottom: 1rem;
+			}
+			.eyebrow {
+				display: inline-block;
+				font-size: 0.8rem;
+				font-weight: 600;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: var(--accent);
+				margin-bottom: 0.5rem;
+			}
+			h1 {
+				margin: 0 0 0.75rem;
+				font-size: clamp(1.9rem, 4vw, 2.85rem);
+				line-height: 1.15;
+			}
+			.lead {
+				margin: 0;
+				max-width: 46rem;
+				color: var(--muted);
+				font-size: 1.05rem;
+			}
+			.grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+				gap: 1.25rem;
+				list-style: none;
+				padding: 0;
+				margin: 1.5rem 0 2.5rem;
+			}
+			.card {
+				display: flex;
+				flex-direction: column;
+				gap: 0.85rem;
+				padding: 1.35rem;
+				border-radius: 1rem;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				transition: border-color 160ms ease, background-color 160ms ease;
+			}
+			@media (prefers-reduced-motion: no-preference) {
+				.card {
+					transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+				}
+				.card:hover {
+					transform: translateY(-2px);
+				}
+			}
+			.card:hover {
+				background: var(--surface-hover);
+				border-color: rgba(56, 189, 248, 0.45);
+			}
+			.badge-row {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.45rem;
+				align-items: center;
+			}
+			.badge {
+				font-size: 0.72rem;
+				font-weight: 600;
+				letter-spacing: 0.04em;
+				text-transform: uppercase;
+				padding: 0.2rem 0.55rem;
+				border-radius: 999px;
+				border: 1px solid currentColor;
+			}
+			.badge-profit {
+				color: var(--profit);
+			}
+			.badge-fun {
+				color: var(--fun);
+			}
+			.badge-ops {
+				color: var(--ops);
+			}
+			.ref-num {
+				font-size: 0.78rem;
+				color: var(--muted);
+			}
+			.card h2 {
+				margin: 0;
+				font-size: 1.22rem;
+				line-height: 1.25;
+			}
+			.card p {
+				margin: 0;
+				color: var(--muted);
+				font-size: 0.94rem;
+				flex: 1;
+			}
+			.features {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.4rem;
+				font-size: 0.76rem;
+				color: #cbd5e1;
+			}
+			.features span {
+				background: rgba(255, 255, 255, 0.06);
+				padding: 0.18rem 0.5rem;
+				border-radius: 0.4rem;
+			}
+			.launch {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				min-height: 2.5rem;
+				padding: 0.55rem 1rem;
+				border-radius: 0.6rem;
+				background: var(--accent);
+				color: #04131f;
+				font-weight: 650;
+				font-size: 0.92rem;
+				text-decoration: none;
+				margin-top: 0.25rem;
+			}
+			.launch:hover {
+				background: #7dd3fc;
+			}
+			a:focus-visible {
+				outline: 3px solid var(--accent);
+				outline-offset: 3px;
+			}
+			footer {
+				border-top: 1px solid var(--border);
+				color: var(--muted);
+				font-size: 0.88rem;
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: space-between;
+				gap: 0.75rem;
+			}
+			footer a {
+				color: var(--accent);
+			}
+		</style>
+	</head>
+	<body>
+		<a class="skip-link" href="#demos">Skip to demos</a>
+
+		<header>
+			<span class="eyebrow">reveal.js Showcase</span>
+			<h1>101 Ways to Use reveal.js — Interactive Demos</h1>
+			<p class="lead">
+				Runnable decks built directly from
+				<code>docs/101-ways-to-use-this-project-for-fun-and-profit.md</code>. Each demo
+				highlights a distinct pattern—live calculators, branching stories, Auto-Animate
+				algorithms, quiz hosting, and scrollytelling.
+			</p>
+		</header>
+
+		<main id="demos" tabindex="-1">
+			<ul class="grid">
+				<li class="card">
+					<div class="badge-row">
+						<span class="badge badge-profit">For Profit</span>
+						<span class="ref-num">#1, #2, #40</span>
+					</div>
+					<h2>SaaS Sales Pitch &amp; Live ROI Calculator</h2>
+					<p>
+						An interactive B2B pitch deck with a real-time seat/ROI calculator inside a
+						slide, vertical investor drill-downs, and step-by-step API code highlights.
+					</p>
+					<div class="features">
+						<span>Live ROI Sliders</span>
+						<span>Vertical Stacks</span>
+						<span>RevealHighlight</span>
+						<span>Speaker Notes</span>
+					</div>
+					<a class="launch" href="./saas-roi-pitch.html">Open SaaS Pitch Demo</a>
+				</li>
+
+				<li class="card">
+					<div class="badge-row">
+						<span class="badge badge-fun">For Fun</span>
+						<span class="ref-num">#51, #75</span>
+					</div>
+					<h2>Choose-Your-Own-Adventure: Signal on Europa</h2>
+					<p>
+						A branching sci-fi mystery using slide ID routing (<code>#/slide-id</code>),
+						persistent inventory state, and multiple endings unlocked by your choices.
+					</p>
+					<div class="features">
+						<span>Hash Branching</span>
+						<span>Inventory State</span>
+						<span>Fade Transitions</span>
+						<span>4 Endings</span>
+					</div>
+					<a class="launch" href="./choose-your-own-adventure.html">Play Adventure Demo</a>
+				</li>
+
+				<li class="card">
+					<div class="badge-row">
+						<span class="badge badge-ops">Teaching</span>
+						<span class="ref-num">#3, #69</span>
+					</div>
+					<h2>Insertion Sort Algorithm Visualizer</h2>
+					<p>
+						Watch sorting bars glide into place with zero custom tweening—driven purely by
+						<code>data-auto-animate</code> and synchronized code line highlights.
+					</p>
+					<div class="features">
+						<span>data-auto-animate</span>
+						<span>Line Highlights</span>
+						<span>Complexity Table</span>
+					</div>
+					<a class="launch" href="./algorithm-visualizer.html">Open Algorithm Visualizer</a>
+				</li>
+
+				<li class="card">
+					<div class="badge-row">
+						<span class="badge badge-fun">For Fun</span>
+						<span class="ref-num">#56, #86</span>
+					</div>
+					<h2>Trivia Night Host Deck</h2>
+					<p>
+						Horizontal question slides, vertical answer reveals, host notes, a live
+						multi-team scoreboard, and a pausable countdown timer in a bar toggled with <code>T</code>.
+					</p>
+					<div class="features">
+						<span>Live Scoreboard</span>
+						<span>Countdown Timer</span>
+						<span>addKeyBinding</span>
+						<span>Speaker Notes</span>
+					</div>
+					<a class="launch" href="./trivia-night.html">Launch Trivia Host</a>
+				</li>
+
+				<li class="card">
+					<div class="badge-row">
+						<span class="badge badge-ops">Storytelling</span>
+						<span class="ref-num">#13, #37</span>
+					</div>
+					<h2>Scrollytelling Performance Report</h2>
+					<p>
+						A scrollable narrative report powered by <code>view: 'scroll'</code>,
+						scroll-triggered fragments, Auto-Animate metric bars, and print-to-PDF support.
+					</p>
+					<div class="features">
+						<span>Scroll View</span>
+						<span>Scroll Snap</span>
+						<span>Auto-Animate Bars</span>
+						<span>Print Ready</span>
+					</div>
+					<a class="launch" href="./scrollytelling-report.html">Read Scrollytelling Demo</a>
+				</li>
+
+				<li class="card">
+					<div class="badge-row">
+						<span class="badge badge-profit">Zero-Build</span>
+						<span class="ref-num">Prototype</span>
+					</div>
+					<h2>Plain JS + Web Components Engine</h2>
+					<p>
+						Explore the experimental zero-dependency <code>&lt;slide-deck&gt;</code>
+						engine with native <code>&lt;dialog&gt;</code> modals and
+						<code>BroadcastChannel</code> Speaker View.
+					</p>
+					<div class="features">
+						<span>Web Components</span>
+						<span>Shadow DOM</span>
+						<span>BroadcastChannel</span>
+					</div>
+					<a class="launch" href="../../wc/demo.html">Open Web Components Demo</a>
+				</li>
+			</ul>
+		</main>
+
+		<footer>
+			<span>Serve with <code>npm start</code> and visit <code>/examples/101-ways/</code></span>
+			<a href="../../index.html">Back to root deck</a>
+		</footer>
+	</body>
+</html>

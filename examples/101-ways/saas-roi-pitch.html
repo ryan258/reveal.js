@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>SaaS Sales Pitch &amp; Live ROI Calculator | reveal.js 101 Ways</title>
+
+		<link rel="stylesheet" href="../../dist/reset.css" />
+		<link rel="stylesheet" href="../../dist/reveal.css" />
+		<link rel="stylesheet" href="../../dist/theme/night.css" />
+		<link rel="stylesheet" href="../../dist/plugin/highlight/monokai.css" />
+		<style>
+			:root {
+				--accent: #38bdf8;
+				--good: #34d399;
+				--panel: rgba(15, 23, 42, 0.78);
+				--border: rgba(148, 163, 184, 0.25);
+			}
+			.back-link {
+				position: fixed;
+				top: 0.75rem;
+				left: 0.85rem;
+				z-index: 30;
+				font: 600 0.8rem/1 system-ui, sans-serif;
+				color: #cbd5e1;
+				background: rgba(15, 23, 42, 0.8);
+				border: 1px solid var(--border);
+				padding: 0.45rem 0.75rem;
+				border-radius: 0.5rem;
+				text-decoration: none;
+			}
+			.back-link:focus-visible {
+				outline: 3px solid var(--accent);
+				outline-offset: 2px;
+			}
+			.pill {
+				display: inline-block;
+				font-size: 0.5em;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.08em;
+				color: var(--accent);
+				border: 1px solid rgba(56, 189, 248, 0.4);
+				padding: 0.25em 0.75em;
+				border-radius: 999px;
+				margin-bottom: 0.6em;
+			}
+			.kpi-grid {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: 0.75em;
+				margin-top: 0.8em;
+			}
+			.kpi {
+				background: var(--panel);
+				border: 1px solid var(--border);
+				border-radius: 14px;
+				padding: 0.75em 0.6em;
+			}
+			.kpi strong {
+				display: block;
+				font-size: 1.45em;
+				color: var(--good);
+			}
+			.kpi span {
+				font-size: 0.55em;
+				color: #cbd5e1;
+			}
+			.calc-box {
+				display: grid;
+				grid-template-columns: 1.15fr 0.85fr;
+				gap: 1em;
+				text-align: left;
+				background: var(--panel);
+				border: 1px solid var(--border);
+				border-radius: 16px;
+				padding: 0.9em;
+				font-size: 0.6em;
+			}
+			.calc-controls {
+				display: flex;
+				flex-direction: column;
+				gap: 0.9em;
+			}
+			.field label {
+				display: flex;
+				justify-content: space-between;
+				font-weight: 600;
+				margin-bottom: 0.3em;
+			}
+			.field input[type='range'] {
+				width: 100%;
+				min-height: 28px;
+				accent-color: var(--accent);
+				cursor: pointer;
+			}
+			.calc-summary {
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				gap: 0.6em;
+				padding: 0.8em;
+				border-radius: 12px;
+				background: rgba(56, 189, 248, 0.08);
+				border: 1px solid rgba(56, 189, 248, 0.3);
+			}
+			.calc-summary .big {
+				font-size: 1.9em;
+				font-weight: 700;
+				color: var(--good);
+				line-height: 1.1;
+			}
+			.calc-summary .sub {
+				color: #cbd5e1;
+				font-size: 0.9em;
+			}
+			.data-table {
+				width: 100%;
+				font-size: 0.65em;
+				border-collapse: collapse;
+			}
+			.data-table th,
+			.data-table td {
+				padding: 0.55em 0.75em;
+				border-bottom: 1px solid var(--border);
+				text-align: left;
+			}
+			.data-table th {
+				color: var(--accent);
+			}
+		</style>
+	</head>
+	<body>
+		<a class="back-link" href="./index.html">← 101 Ways Demos</a>
+
+		<div class="reveal">
+			<div class="slides">
+				<section data-background-gradient="linear-gradient(135deg, #0b132b, #1c2541)">
+					<span class="pill">101 Ways #1 • #2 • #40</span>
+					<h1>Northstar Deploy</h1>
+					<p>Cut release overhead by 62% without changing your Git workflow.</p>
+					<p><small>Press <code>→</code> to continue, <code>↓</code> on drill-down slides, or <code>S</code> for Speaker Notes.</small></p>
+					<aside class="notes">
+						Opening hook: ask the buyer how many hours their engineers spend babysitting CI pipelines each week.
+					</aside>
+				</section>
+
+				<section data-auto-animate>
+					<h2>The Release Bottleneck</h2>
+					<div class="kpi-grid">
+						<div class="kpi" data-id="k1">
+							<strong>4.8 hrs</strong>
+							<span>Engineer time / week waiting on deploys</span>
+						</div>
+						<div class="kpi" data-id="k2">
+							<strong>23%</strong>
+							<span>Rollbacks caused by config drift</span>
+						</div>
+						<div class="kpi" data-id="k3">
+							<strong>$186k</strong>
+							<span>Annual productivity drag (50-seat team)</span>
+						</div>
+					</div>
+					<aside class="notes">
+						Pause on the $186k figure before advancing to the live ROI calculator where we plug in their actual seat count.
+					</aside>
+				</section>
+
+				<section>
+					<h2>Live ROI Calculator</h2>
+					<div class="calc-box">
+						<div class="calc-controls">
+							<div class="field">
+								<label for="seats">
+									<span>Engineering Seats</span>
+									<output id="seats-out" for="seats">40</output>
+								</label>
+								<input id="seats" type="range" min="5" max="250" step="5" value="40" />
+							</div>
+							<div class="field">
+								<label for="hours">
+									<span>Hours Saved / Engineer / Week</span>
+									<output id="hours-out" for="hours">3.5 hrs</output>
+								</label>
+								<input id="hours" type="range" min="1" max="10" step="0.5" value="3.5" />
+							</div>
+							<div class="field">
+								<label for="rate">
+									<span>Blended Hourly Rate (USD)</span>
+									<output id="rate-out" for="rate">$95/hr</output>
+								</label>
+								<input id="rate" type="range" min="50" max="200" step="5" value="95" />
+							</div>
+						</div>
+
+						<div class="calc-summary" aria-live="polite">
+							<div>
+								<div class="sub">Estimated Net Annual Savings</div>
+								<div class="big" id="net-savings">$608,400</div>
+							</div>
+							<div class="sub" id="plan-tier">Recommended Tier: Growth ($39/seat/mo)</div>
+							<div class="sub" id="payback">Payback Period: &lt; 2 weeks</div>
+						</div>
+					</div>
+					<aside class="notes">
+						Adjust the sliders live during the sales call to match the prospect's team size and hourly rate.
+					</aside>
+				</section>
+
+				<section>
+					<section>
+						<h2>5-Minute Drop-In Setup</h2>
+						<pre><code class="language-javascript" data-trim data-line-numbers="1|3-7|9">
+import { deployPipeline } from '@northstar/sdk';
+
+const pipeline = deployPipeline({
+  repo: 'acme/web-app',
+  previewEnvs: true,
+  zeroDowntimeRollback: true,
+});
+
+export default pipeline.toGitHubAction();
+						</code></pre>
+						<p><small>Press <code>↓</code> for Investor Data Room: Unit Economics &amp; Security.</small></p>
+						<aside class="notes">
+							Walk through the 3 highlighted stages: import, declarative config, export to existing GitHub Actions.
+						</aside>
+					</section>
+
+					<section>
+						<h2>Data Room: Unit Economics</h2>
+						<table class="data-table">
+							<caption>Quarterly SaaS Metrics</caption>
+							<thead>
+								<tr>
+									<th scope="col">Metric</th>
+									<th scope="col">Q1</th>
+									<th scope="col">Q2</th>
+									<th scope="col">Q3</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<th scope="row">Net Revenue Retention</th>
+									<td>118%</td>
+									<td>124%</td>
+									<td>131%</td>
+								</tr>
+								<tr>
+									<th scope="row">Gross Margin</th>
+									<td>81%</td>
+									<td>83%</td>
+									<td>85%</td>
+								</tr>
+								<tr>
+									<th scope="row">CAC Payback</th>
+									<td>9.2 mo</td>
+									<td>7.8 mo</td>
+									<td>6.4 mo</td>
+								</tr>
+							</tbody>
+						</table>
+					</section>
+
+					<section>
+						<h2>Data Room: Security Posture</h2>
+						<ul>
+							<li class="fragment">SOC 2 Type II audited, zero-knowledge secret vaults</li>
+							<li class="fragment">Ephemeral OIDC tokens — no long-lived deploy keys</li>
+							<li class="fragment">Self-hosted runner option for regulated VPCs</li>
+						</ul>
+					</section>
+				</section>
+
+				<section data-background-gradient="linear-gradient(135deg, #064e3b, #0f172a)">
+					<h2>Next Steps</h2>
+					<ol>
+						<li class="fragment">Start a 14-day sandbox on one staging repo</li>
+						<li class="fragment">Measure median deploy duration &amp; rollback time</li>
+						<li class="fragment">Review ROI benchmark with engineering leadership</li>
+					</ol>
+				</section>
+			</div>
+		</div>
+
+		<script src="../../dist/reveal.js"></script>
+		<script src="../../dist/plugin/highlight.js"></script>
+		<script src="../../dist/plugin/notes.js"></script>
+		<script>
+			Reveal.initialize({
+				hash: true,
+				plugins: [RevealHighlight, RevealNotes],
+			});
+
+			const seatsEl = document.getElementById('seats');
+			const hoursEl = document.getElementById('hours');
+			const rateEl = document.getElementById('rate');
+			const seatsOut = document.getElementById('seats-out');
+			const hoursOut = document.getElementById('hours-out');
+			const rateOut = document.getElementById('rate-out');
+			const netSavingsEl = document.getElementById('net-savings');
+			const planTierEl = document.getElementById('plan-tier');
+			const paybackEl = document.getElementById('payback');
+
+			function updateROI() {
+				const seats = Number(seatsEl.value);
+				const hours = Number(hoursEl.value);
+				const rate = Number(rateEl.value);
+				const pricePerSeat = seats >= 100 ? 32 : seats >= 25 ? 39 : 49;
+				const tier = seats >= 100 ? 'Enterprise' : seats >= 25 ? 'Growth' : 'Team';
+
+				const annualValue = seats * hours * rate * 48;
+				const annualCost = seats * pricePerSeat * 12;
+				const net = Math.max(0, annualValue - annualCost);
+				const paybackDays = Math.max(1, Math.round((annualCost / annualValue) * 365));
+
+				seatsOut.textContent = String(seats);
+				hoursOut.textContent = `${hours} hrs`;
+				rateOut.textContent = `$${rate}/hr`;
+				netSavingsEl.textContent = `$${net.toLocaleString()}`;
+				planTierEl.textContent = `Recommended Tier: ${tier} ($${pricePerSeat}/seat/mo)`;
+				paybackEl.textContent = `Payback Period: ~${paybackDays} days`;
+			}
+
+			[seatsEl, hoursEl, rateEl].forEach((input) => input.addEventListener('input', updateROI));
+			updateROI();
+		</script>
+	</body>
+</html>

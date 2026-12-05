@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Signal on Europa — Choose Your Own Adventure | reveal.js 101 Ways</title>
+
+		<link rel="stylesheet" href="../../dist/reset.css" />
+		<link rel="stylesheet" href="../../dist/reveal.css" />
+		<link rel="stylesheet" href="../../dist/theme/black.css" />
+		<style>
+			:root {
+				--accent: #38bdf8;
+				--amber: #fbbf24;
+				--danger: #f87171;
+				--good: #34d399;
+			}
+			.hud {
+				position: fixed;
+				top: 0.75rem;
+				left: 0.85rem;
+				right: 0.85rem;
+				z-index: 30;
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: space-between;
+				align-items: center;
+				gap: 0.5rem;
+				font: 600 0.82rem/1.2 system-ui, sans-serif;
+				pointer-events: none;
+			}
+			.hud > * {
+				pointer-events: auto;
+			}
+			.hud-group {
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
+			}
+			.hud a,
+			.hud button,
+			.inv-pill {
+				background: rgba(15, 23, 42, 0.86);
+				color: #e2e8f0;
+				border: 1px solid rgba(148, 163, 184, 0.3);
+				border-radius: 0.5rem;
+				padding: 0.45rem 0.75rem;
+				text-decoration: none;
+				cursor: pointer;
+				min-height: 32px;
+			}
+			.inv-pill {
+				cursor: default;
+				color: var(--amber);
+			}
+			.choices {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: center;
+				gap: 0.75rem;
+				margin-top: 1.2em;
+			}
+			.choice-btn {
+				font: 600 0.62em/1.3 system-ui, sans-serif;
+				padding: 0.75em 1.15em;
+				border-radius: 0.7rem;
+				border: 1px solid rgba(56, 189, 248, 0.5);
+				background: rgba(15, 23, 42, 0.82);
+				color: #f8fafc;
+				cursor: pointer;
+				min-height: 44px;
+				transition: background-color 150ms ease, border-color 150ms ease;
+			}
+			.choice-btn:hover {
+				background: rgba(56, 189, 248, 0.22);
+				border-color: var(--accent);
+			}
+			.choice-btn:focus-visible,
+			.hud a:focus-visible,
+			.hud button:focus-visible {
+				outline: 3px solid var(--accent);
+				outline-offset: 2px;
+			}
+			.story-copy {
+				max-width: 34ch;
+				margin: 0.5em auto;
+				font-size: 0.78em;
+				line-height: 1.5;
+				color: #e2e8f0;
+			}
+			.ending-tag {
+				display: inline-block;
+				font-size: 0.5em;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.1em;
+				padding: 0.3em 0.8em;
+				border-radius: 999px;
+				margin-bottom: 0.5em;
+			}
+			.ending-good {
+				color: var(--good);
+				border: 1px solid var(--good);
+			}
+			.ending-warn {
+				color: var(--amber);
+				border: 1px solid var(--amber);
+			}
+			.ending-bad {
+				color: var(--danger);
+				border: 1px solid var(--danger);
+			}
+		</style>
+	</head>
+	<body>
+		<div class="hud">
+			<div class="hud-group">
+				<a href="./index.html">← 101 Ways Demos</a>
+				<button type="button" id="btn-restart">Restart Story</button>
+			</div>
+			<div class="inv-pill" id="inventory" aria-live="polite">Inventory: Empty</div>
+		</div>
+
+		<div class="reveal">
+			<div class="slides">
+				<section id="start" data-background-gradient="linear-gradient(160deg, #020617, #0c4a6e)">
+					<h1>Signal on Europa</h1>
+					<p class="story-copy">
+						03:14 UTC. Outpost 7 has gone dark beneath the ice crust, except for a repeating
+						three-pulse beacon from the sub-glacial relay.
+					</p>
+					<div class="choices">
+						<button type="button" class="choice-btn" data-goto="airlock">Enter via Maintenance Airlock</button>
+						<button type="button" class="choice-btn" data-goto="comms">Inspect Surface Comms Dish</button>
+					</div>
+				</section>
+
+				<section id="airlock" data-background-gradient="linear-gradient(160deg, #0f172a, #1e293b)">
+					<h2>Maintenance Airlock</h2>
+					<p class="story-copy">
+						Frost coats the bulkhead. On a clipped lanyard beside the locker hangs the Chief
+						Engineer's <strong>Override Keycard</strong>. Ahead, the corridor splits toward
+						the reactor and the relay core.
+					</p>
+					<div class="choices">
+						<button type="button" class="choice-btn" data-goto="reactor" data-item="Override Keycard">
+							Grab Keycard &amp; Head to Reactor
+						</button>
+						<button type="button" class="choice-btn" data-goto="relay">
+							Skip the Locker &amp; Sprint to Relay Core
+						</button>
+					</div>
+				</section>
+
+				<section id="comms" data-background-gradient="linear-gradient(160deg, #172554, #090d16)">
+					<h2>Surface Comms Dish</h2>
+					<p class="story-copy">
+						You decrypt the dish buffer: the three-pulse signal isn't an SOS—it's a
+						<strong>harmonic response</strong> from beneath the ocean floor. You copy the
+						<strong>Cipher Tape</strong> and descend into the station.
+					</p>
+					<div class="choices">
+						<button type="button" class="choice-btn" data-goto="relay" data-item="Cipher Tape">
+							Take Cipher Tape to Relay Core
+						</button>
+						<button type="button" class="choice-btn" data-goto="airlock" data-item="Cipher Tape">
+							Check Maintenance Airlock First
+						</button>
+					</div>
+				</section>
+
+				<section id="reactor" data-background-gradient="linear-gradient(160deg, #451a03, #0f172a)">
+					<h2>Thermal Reactor Bay</h2>
+					<p class="story-copy">
+						Auxiliary power is at 12%. Rerouting power to the relay will silence life-support
+						heaters for ten minutes, but stabilize the deep-ice transmitter.
+					</p>
+					<div class="choices">
+						<button type="button" class="choice-btn" data-goto="relay" data-item="Full Power">
+							Reroute Power to Relay Core
+						</button>
+						<button type="button" class="choice-btn" data-goto="ending-evac">
+							Seal the Station &amp; Launch Escape Pod
+						</button>
+					</div>
+				</section>
+
+				<section id="relay" data-background-gradient="linear-gradient(160deg, #0f172a, #312e81)">
+					<h2>Sub-Glacial Relay Core</h2>
+					<p class="story-copy" id="relay-copy">
+						The acoustic array hums with an unmistakable rhythmic pattern from 14 kilometers
+						below the ice. The console awaits your command.
+					</p>
+					<div class="choices" id="relay-choices">
+						<button type="button" class="choice-btn" data-goto="ending-contact" id="btn-secret" hidden>
+							Broadcast Decoded Harmonic Reply (Requires Cipher Tape)
+						</button>
+						<button type="button" class="choice-btn" data-goto="ending-beacon" id="btn-override" hidden>
+							Upload Raw Signal to Earth (Requires Override Keycard)
+						</button>
+						<button type="button" class="choice-btn" data-goto="ending-blackout">
+							Attempt Uncalibrated Manual Broadcast
+						</button>
+					</div>
+				</section>
+
+				<section id="ending-contact" data-background-gradient="linear-gradient(160deg, #064e3b, #0c4a6e)">
+					<span class="ending-tag ending-good">Secret Ending • First Contact</span>
+					<h2>A Voice Beneath the Ice</h2>
+					<p class="story-copy">
+						Using the Cipher Tape, you answer in phase. Six seconds later, the abyss echoes
+						back with prime numbers. Humanity is no longer alone.
+					</p>
+					<div class="choices">
+						<button type="button" class="choice-btn" data-restart>Play Again</button>
+					</div>
+				</section>
+
+				<section id="ending-beacon" data-background-gradient="linear-gradient(160deg, #1e3a8a, #0f172a)">
+					<span class="ending-tag ending-good">Ending • Signal Preserved</span>
+					<h2>Earth Receives the Recording</h2>
+					<p class="story-copy">
+						Your Override Keycard unlocks the high-gain uplink. The raw acoustic waveform
+						reaches Mission Control 42 minutes later, sparking a new expedition.
+					</p>
+					<div class="choices">
+						<button type="button" class="choice-btn" data-restart>Play Again</button>
+					</div>
+				</section>
+
+				<section id="ending-evac" data-background-gradient="linear-gradient(160deg, #451a03, #1e293b)">
+					<span class="ending-tag ending-warn">Ending • Safe Return</span>
+					<h2>Orbital Extraction</h2>
+					<p class="story-copy">
+						You make it back to orbit alive, though the mystery beneath Outpost 7 remains
+						unanswered beneath miles of frozen silence.
+					</p>
+					<div class="choices">
+						<button type="button" class="choice-btn" data-restart>Try Another Path</button>
+					</div>
+				</section>
+
+				<section id="ending-blackout" data-background-gradient="linear-gradient(160deg, #450a0a, #0f172a)">
+					<span class="ending-tag ending-bad">Ending • Array Overload</span>
+					<h2>Relay Collapse</h2>
+					<p class="story-copy">
+						Without the keycard or cipher calibration, the feedback surge trips the main
+						breakers. The station goes dark—maybe check the airlock or comms dish next time.
+					</p>
+					<div class="choices">
+						<button type="button" class="choice-btn" data-restart>Try Again</button>
+					</div>
+				</section>
+			</div>
+		</div>
+
+		<script src="../../dist/reveal.js"></script>
+		<script>
+			const inventory = new Set();
+			const inventoryEl = document.getElementById('inventory');
+			const btnSecret = document.getElementById('btn-secret');
+			const btnOverride = document.getElementById('btn-override');
+
+			function renderInventory() {
+				inventoryEl.textContent =
+					inventory.size > 0
+						? `Inventory: ${Array.from(inventory).join(' • ')}`
+						: 'Inventory: Empty';
+				btnSecret.hidden = !inventory.has('Cipher Tape');
+				btnOverride.hidden = !inventory.has('Override Keycard');
+			}
+
+			function goToId(id) {
+				const target = document.getElementById(id);
+				if (!target) return;
+				const indices = Reveal.getIndices(target);
+				Reveal.slide(indices.h, indices.v);
+			}
+
+			function restartStory() {
+				inventory.clear();
+				renderInventory();
+				goToId('start');
+			}
+
+			Reveal.initialize({
+				hash: true,
+				controls: false,
+				progress: false,
+				keyboard: false,
+				touch: false,
+				transition: 'fade',
+			});
+
+			document.addEventListener('click', (event) => {
+				const btn = event.target.closest('button');
+				if (!btn) return;
+				if (btn.id === 'btn-restart' || btn.hasAttribute('data-restart')) {
+					restartStory();
+					return;
+				}
+				const item = btn.getAttribute('data-item');
+				if (item) {
+					inventory.add(item);
+					renderInventory();
+				}
+				const nextId = btn.getAttribute('data-goto');
+				if (nextId) {
+					goToId(nextId);
+				}
+			});
+		</script>
+	</body>
+</html>

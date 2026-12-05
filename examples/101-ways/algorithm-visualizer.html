@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Insertion Sort Visualizer | reveal.js 101 Ways</title>
+
+		<link rel="stylesheet" href="../../dist/reset.css" />
+		<link rel="stylesheet" href="../../dist/reveal.css" />
+		<link rel="stylesheet" href="../../dist/theme/dracula.css" />
+		<link rel="stylesheet" href="../../dist/plugin/highlight/monokai.css" />
+		<style>
+			.back-link {
+				position: fixed;
+				top: 0.75rem;
+				left: 0.85rem;
+				z-index: 30;
+				font: 600 0.8rem/1 system-ui, sans-serif;
+				color: #f8f8f2;
+				background: rgba(40, 42, 54, 0.9);
+				border: 1px solid rgba(248, 248, 242, 0.22);
+				padding: 0.45rem 0.75rem;
+				border-radius: 0.5rem;
+				text-decoration: none;
+			}
+			.back-link:focus-visible {
+				outline: 3px solid #8be9fd;
+				outline-offset: 2px;
+			}
+			.bars {
+				display: flex;
+				align-items: flex-end;
+				justify-content: center;
+				gap: 18px;
+				height: 230px;
+				margin: 0.6em auto 0.5em;
+			}
+			.bar {
+				width: 78px;
+				border-radius: 10px 10px 4px 4px;
+				display: flex;
+				align-items: flex-end;
+				justify-content: center;
+				padding-bottom: 10px;
+				font-weight: 700;
+				font-size: 0.8em;
+				color: #1e1f29;
+				background: #6272a4;
+			}
+			.bar.sorted {
+				background: #50fa7b;
+			}
+			.bar.active {
+				background: #ffb86c;
+				box-shadow: 0 0 0 4px rgba(255, 184, 108, 0.35);
+			}
+			.caption {
+				font-size: 0.62em;
+				color: #f8f8f2;
+				opacity: 0.9;
+			}
+			.complexity {
+				width: 100%;
+				font-size: 0.65em;
+				border-collapse: collapse;
+			}
+			.complexity th,
+			.complexity td {
+				padding: 0.5em 0.75em;
+				border-bottom: 1px solid rgba(248, 248, 242, 0.2);
+				text-align: left;
+			}
+			.complexity th {
+				color: #8be9fd;
+			}
+		</style>
+	</head>
+	<body>
+		<a class="back-link" href="./index.html">← 101 Ways Demos</a>
+
+		<div class="reveal">
+			<div class="slides">
+				<section data-auto-animate>
+					<h1>Insertion Sort</h1>
+					<p class="caption">Pure <code>data-auto-animate</code> algorithm visualizer — zero custom tweening code.</p>
+					<div class="bars" aria-label="Unsorted array 7, 3, 9, 2, 5">
+						<div class="bar" data-id="b7" style="height: 160px">7</div>
+						<div class="bar" data-id="b3" style="height: 85px">3</div>
+						<div class="bar" data-id="b9" style="height: 205px">9</div>
+						<div class="bar" data-id="b2" style="height: 60px">2</div>
+						<div class="bar" data-id="b5" style="height: 120px">5</div>
+					</div>
+					<p class="caption">Press <code>→</code> to step through each insertion.</p>
+				</section>
+
+				<section data-auto-animate>
+					<h3>Step 1: Insert <code>3</code> before <code>7</code></h3>
+					<div class="bars" aria-label="Array after inserting 3: 3, 7, 9, 2, 5">
+						<div class="bar active" data-id="b3" style="height: 85px">3</div>
+						<div class="bar sorted" data-id="b7" style="height: 160px">7</div>
+						<div class="bar" data-id="b9" style="height: 205px">9</div>
+						<div class="bar" data-id="b2" style="height: 60px">2</div>
+						<div class="bar" data-id="b5" style="height: 120px">5</div>
+					</div>
+					<pre data-id="code"><code class="language-javascript" data-trim data-line-numbers="2-4">
+function insertionSort(arr) {
+  for (let i = 1; i < arr.length; i++) {
+    const key = arr[i]; // key = 3
+    let j = i - 1;
+    while (j >= 0 && arr[j] > key) {
+      arr[j + 1] = arr[j];
+      j--;
+    }
+    arr[j + 1] = key;
+  }
+}
+					</code></pre>
+				</section>
+
+				<section data-auto-animate>
+					<h3>Step 2: <code>9</code> is already in place</h3>
+					<div class="bars" aria-label="Array with 3, 7, 9 sorted">
+						<div class="bar sorted" data-id="b3" style="height: 85px">3</div>
+						<div class="bar sorted" data-id="b7" style="height: 160px">7</div>
+						<div class="bar active" data-id="b9" style="height: 205px">9</div>
+						<div class="bar" data-id="b2" style="height: 60px">2</div>
+						<div class="bar" data-id="b5" style="height: 120px">5</div>
+					</div>
+					<pre data-id="code"><code class="language-javascript" data-trim data-line-numbers="5">
+function insertionSort(arr) {
+  for (let i = 1; i < arr.length; i++) {
+    const key = arr[i]; // key = 9
+    let j = i - 1;
+    while (j >= 0 && arr[j] > key) {
+      arr[j + 1] = arr[j];
+      j--;
+    }
+    arr[j + 1] = key;
+  }
+}
+					</code></pre>
+				</section>
+
+				<section data-auto-animate>
+					<h3>Step 3: Shift <code>9, 7, 3</code> right &amp; insert <code>2</code></h3>
+					<div class="bars" aria-label="Array after inserting 2: 2, 3, 7, 9, 5">
+						<div class="bar active" data-id="b2" style="height: 60px">2</div>
+						<div class="bar sorted" data-id="b3" style="height: 85px">3</div>
+						<div class="bar sorted" data-id="b7" style="height: 160px">7</div>
+						<div class="bar sorted" data-id="b9" style="height: 205px">9</div>
+						<div class="bar" data-id="b5" style="height: 120px">5</div>
+					</div>
+					<pre data-id="code"><code class="language-javascript" data-trim data-line-numbers="5-9">
+function insertionSort(arr) {
+  for (let i = 1; i < arr.length; i++) {
+    const key = arr[i]; // key = 2
+    let j = i - 1;
+    while (j >= 0 && arr[j] > key) {
+      arr[j + 1] = arr[j];
+      j--;
+    }
+    arr[j + 1] = key;
+  }
+}
+					</code></pre>
+				</section>
+
+				<section>
+					<section data-auto-animate>
+						<h3>Step 4: Insert <code>5</code> — Sorted!</h3>
+						<div class="bars" aria-label="Sorted array: 2, 3, 5, 7, 9">
+							<div class="bar sorted" data-id="b2" style="height: 60px">2</div>
+							<div class="bar sorted" data-id="b3" style="height: 85px">3</div>
+							<div class="bar sorted" data-id="b5" style="height: 120px">5</div>
+							<div class="bar sorted" data-id="b7" style="height: 160px">7</div>
+							<div class="bar sorted" data-id="b9" style="height: 205px">9</div>
+						</div>
+						<p class="caption">Press <code>↓</code> for Big-O Complexity Breakdown.</p>
+					</section>
+
+					<section>
+						<h2>Complexity Summary</h2>
+						<table class="complexity">
+							<caption>Insertion Sort Time and Space Complexity</caption>
+							<thead>
+								<tr>
+									<th scope="col">Case</th>
+									<th scope="col">Time</th>
+									<th scope="col">Why</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<th scope="row">Best (nearly sorted)</th>
+									<td><code>O(n)</code></td>
+									<td>Inner <code>while</code> loop runs 0 times</td>
+								</tr>
+								<tr>
+									<th scope="row">Average / Worst</th>
+									<td><code>O(n²)</code></td>
+									<td>Shifts up to <code>i</code> elements per step</td>
+								</tr>
+								<tr>
+									<th scope="row">Space</th>
+									<td><code>O(1)</code></td>
+									<td>In-place and stable</td>
+								</tr>
+							</tbody>
+						</table>
+					</section>
+				</section>
+			</div>
+		</div>
+
+		<script src="../../dist/reveal.js"></script>
+		<script src="../../dist/plugin/highlight.js"></script>
+		<script>
+			Reveal.initialize({
+				hash: true,
+				autoAnimateDuration: 0.7,
+				plugins: [RevealHighlight],
+			});
+		</script>
+	</body>
+</html>

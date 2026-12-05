@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Scrollytelling Performance Report | reveal.js 101 Ways</title>
+
+		<link rel="stylesheet" href="../../dist/reset.css" />
+		<link rel="stylesheet" href="../../dist/reveal.css" />
+		<link rel="stylesheet" href="../../dist/theme/white.css" />
+		<style>
+			.back-link {
+				position: fixed;
+				top: 0.75rem;
+				left: 0.85rem;
+				z-index: 30;
+				font: 600 0.8rem/1 system-ui, sans-serif;
+				color: #0f172a;
+				background: rgba(255, 255, 255, 0.9);
+				border: 1px solid rgba(15, 23, 42, 0.18);
+				padding: 0.45rem 0.75rem;
+				border-radius: 0.5rem;
+				text-decoration: none;
+			}
+			.back-link:focus-visible {
+				outline: 3px solid #0284c7;
+				outline-offset: 2px;
+			}
+			.eyebrow {
+				display: inline-block;
+				font-size: 0.48em;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.1em;
+				color: #0284c7;
+				margin-bottom: 0.5em;
+			}
+			.metric-bars {
+				display: grid;
+				gap: 0.65em;
+				max-width: 720px;
+				margin: 0.8em auto;
+				text-align: left;
+				font-size: 0.62em;
+			}
+			.bar-row {
+				display: grid;
+				grid-template-columns: 160px 1fr 80px;
+				align-items: center;
+				gap: 0.6em;
+			}
+			.track {
+				height: 26px;
+				border-radius: 999px;
+				background: rgba(15, 23, 42, 0.1);
+				overflow: hidden;
+			}
+			.fill {
+				height: 100%;
+				border-radius: 999px;
+			}
+			.summary-table {
+				width: 100%;
+				max-width: 720px;
+				margin: 0.8em auto;
+				font-size: 0.62em;
+				border-collapse: collapse;
+			}
+			.summary-table th,
+			.summary-table td {
+				padding: 0.5em 0.75em;
+				border-bottom: 1px solid rgba(15, 23, 42, 0.16);
+				text-align: left;
+			}
+			@media print {
+				.back-link {
+					display: none;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<a class="back-link" href="./index.html">← 101 Ways Demos</a>
+
+		<div class="reveal">
+			<div class="slides">
+				<section data-background-color="#0f172a">
+					<span class="eyebrow" style="color: #38bdf8;">101 Ways #13 • #37 • Scroll View</span>
+					<h1 style="color: #f8fafc;">2026 Web Performance Report</h1>
+					<p style="color: #cbd5e1;">Scroll down to explore how we cut Largest Contentful Paint by 64%.</p>
+				</section>
+
+				<section data-background-color="#f8fafc">
+					<span class="eyebrow">Chapter 1 — The Starting Point</span>
+					<h2>Where Latency Was Hiding</h2>
+					<ul>
+						<li class="fragment fade-up">Render-blocking third-party stylesheets added <strong>840 ms</strong></li>
+						<li class="fragment fade-up">Uncompressed hero images averaged <strong>2.4 MB</strong> on mobile</li>
+						<li class="fragment fade-up">Hydration blocked main thread for <strong>410 ms</strong> (INP spike)</li>
+					</ul>
+				</section>
+
+				<section data-auto-animate data-background-color="#ffffff">
+					<span class="eyebrow">Chapter 2 — Before Optimization</span>
+					<h2>Baseline Core Web Vitals (p75)</h2>
+					<div class="metric-bars">
+						<div class="bar-row">
+							<span>LCP</span>
+							<div class="track"><div class="fill" data-id="lcp" style="width: 88%; background: #ef4444;"></div></div>
+							<strong>3.9 s</strong>
+						</div>
+						<div class="bar-row">
+							<span>INP</span>
+							<div class="track"><div class="fill" data-id="inp" style="width: 74%; background: #f59e0b;"></div></div>
+							<strong>320 ms</strong>
+						</div>
+						<div class="bar-row">
+							<span>JS Bundle</span>
+							<div class="track"><div class="fill" data-id="js" style="width: 82%; background: #6366f1;"></div></div>
+							<strong>460 KB</strong>
+						</div>
+					</div>
+				</section>
+
+				<section data-auto-animate data-background-color="#ffffff">
+					<span class="eyebrow">Chapter 3 — After Optimization</span>
+					<h2>Post-Release Core Web Vitals (p75)</h2>
+					<div class="metric-bars">
+						<div class="bar-row">
+							<span>LCP</span>
+							<div class="track"><div class="fill" data-id="lcp" style="width: 31%; background: #10b981;"></div></div>
+							<strong>1.4 s</strong>
+						</div>
+						<div class="bar-row">
+							<span>INP</span>
+							<div class="track"><div class="fill" data-id="inp" style="width: 24%; background: #10b981;"></div></div>
+							<strong>88 ms</strong>
+						</div>
+						<div class="bar-row">
+							<span>JS Bundle</span>
+							<div class="track"><div class="fill" data-id="js" style="width: 34%; background: #0284c7;"></div></div>
+							<strong>155 KB</strong>
+						</div>
+					</div>
+				</section>
+
+				<section data-background-color="#f1f5f9">
+					<span class="eyebrow">Chapter 4 — Full Comparison</span>
+					<h2>Release Scorecard</h2>
+					<table class="summary-table">
+						<caption>Before and after performance metrics at p75</caption>
+						<thead>
+							<tr>
+								<th scope="col">Metric</th>
+								<th scope="col">Before</th>
+								<th scope="col">After</th>
+								<th scope="col">Delta</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<th scope="row">LCP</th>
+								<td>3.9 s</td>
+								<td>1.4 s</td>
+								<td>−64%</td>
+							</tr>
+							<tr>
+								<th scope="row">INP</th>
+								<td>320 ms</td>
+								<td>88 ms</td>
+								<td>−72%</td>
+							</tr>
+							<tr>
+								<th scope="row">JS Bundle (gzip)</th>
+								<td>460 KB</td>
+								<td>155 KB</td>
+								<td>−66%</td>
+							</tr>
+						</tbody>
+					</table>
+					<p><small>Tip: append <code>?view=print</code> to export this report as a clean PDF.</small></p>
+				</section>
+			</div>
+		</div>
+
+		<script src="../../dist/reveal.js"></script>
+		<script>
+			Reveal.initialize({
+				hash: true,
+				view: 'scroll',
+				scrollProgress: true,
+				scrollSnap: 'proximity',
+			});
+		</script>
+	</body>
+</html>

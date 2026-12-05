@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Trivia Night Host Deck | reveal.js 101 Ways</title>
+
+		<link rel="stylesheet" href="../../dist/reset.css" />
+		<link rel="stylesheet" href="../../dist/reveal.css" />
+		<link rel="stylesheet" href="../../dist/theme/moon.css" />
+		<style>
+			:root {
+				--accent: #38bdf8;
+				--gold: #fbbf24;
+				--panel: rgba(15, 23, 42, 0.9);
+				--border: rgba(148, 163, 184, 0.3);
+			}
+			.host-bar {
+				position: fixed;
+				top: 0.65rem;
+				left: 0.75rem;
+				right: 0.75rem;
+				z-index: 30;
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				justify-content: space-between;
+				gap: 0.5rem;
+				padding: 0.45rem 0.7rem;
+				border-radius: 0.75rem;
+				background: var(--panel);
+				border: 1px solid var(--border);
+				font: 600 0.82rem/1.2 system-ui, sans-serif;
+				color: #f1f5f9;
+			}
+			.host-bar[hidden] {
+				display: none;
+			}
+			.host-bar a,
+			.host-bar button {
+				min-height: 28px;
+				min-width: 28px;
+				padding: 0.25rem 0.55rem;
+				border-radius: 0.4rem;
+				border: 1px solid var(--border);
+				background: rgba(30, 41, 59, 0.95);
+				color: #f1f5f9;
+				cursor: pointer;
+				text-decoration: none;
+				font: inherit;
+			}
+			.host-bar a:focus-visible,
+			.host-bar button:focus-visible {
+				outline: 3px solid var(--accent);
+				outline-offset: 2px;
+			}
+			.teams,
+			.timer-box {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 0.65rem;
+			}
+			.team {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.3rem;
+				padding: 0.15rem 0.4rem;
+				border-radius: 0.45rem;
+				background: rgba(255, 255, 255, 0.05);
+			}
+			.score {
+				min-width: 1.5ch;
+				text-align: center;
+				color: var(--gold);
+				font-variant-numeric: tabular-nums;
+			}
+			.clock {
+				color: var(--accent);
+				font-variant-numeric: tabular-nums;
+				min-width: 3.5ch;
+				text-align: right;
+			}
+			.round-tag {
+				display: inline-block;
+				font-size: 0.5em;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.1em;
+				color: var(--gold);
+				border: 1px solid rgba(251, 191, 36, 0.45);
+				padding: 0.25em 0.7em;
+				border-radius: 999px;
+				margin-bottom: 0.5em;
+			}
+			.answer-card {
+				background: rgba(52, 211, 153, 0.12);
+				border: 1px solid rgba(52, 211, 153, 0.45);
+				border-radius: 14px;
+				padding: 0.8em 1em;
+				margin-top: 0.6em;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="host-bar" id="host-bar" role="region" aria-label="Trivia scoreboard and timer">
+			<a href="./index.html">← Demos</a>
+
+			<div class="teams">
+				<div class="team">
+					<span>Team A</span>
+					<button type="button" data-team="a" data-delta="-1" aria-label="Subtract 1 from Team A">−</button>
+					<span class="score" id="score-a">0</span>
+					<button type="button" data-team="a" data-delta="1" aria-label="Add 1 to Team A">+</button>
+				</div>
+				<div class="team">
+					<span>Team B</span>
+					<button type="button" data-team="b" data-delta="-1" aria-label="Subtract 1 from Team B">−</button>
+					<span class="score" id="score-b">0</span>
+					<button type="button" data-team="b" data-delta="1" aria-label="Add 1 to Team B">+</button>
+				</div>
+				<div class="team">
+					<span>Team C</span>
+					<button type="button" data-team="c" data-delta="-1" aria-label="Subtract 1 from Team C">−</button>
+					<span class="score" id="score-c">0</span>
+					<button type="button" data-team="c" data-delta="1" aria-label="Add 1 to Team C">+</button>
+				</div>
+			</div>
+
+			<div class="timer-box">
+				<span class="clock" id="timer-display" aria-live="polite">30s</span>
+				<button type="button" id="btn-timer-toggle">Start</button>
+				<button type="button" id="btn-timer-reset">Reset</button>
+			</div>
+		</div>
+
+		<div class="reveal">
+			<div class="slides">
+				<section>
+					<span class="round-tag">101 Ways #56 • #86</span>
+					<h1>Web &amp; Tech Trivia Night</h1>
+					<p>Questions run horizontally (<code>→</code>). Answers hide below (<code>↓</code>).</p>
+					<p><small>Press <code>T</code> to show/hide the scoreboard bar, or <code>S</code> for host notes.</small></p>
+					<aside class="notes">
+						Welcome teams! Remind everyone: 30 seconds per question, no phones. Press T anytime to hide the top bar.
+					</aside>
+				</section>
+
+				<section>
+					<section>
+						<span class="round-tag">Question 1 • Web History</span>
+						<h2>Which HTML element was originally proposed by Marc Andreessen in 1993 to embed pictures?</h2>
+						<p><small>Press <code>↓</code> to reveal the answer</small></p>
+						<aside class="notes">Hint if teams are stuck: he proposed it on the www-talk mailing list for Mosaic.</aside>
+					</section>
+					<section>
+						<span class="round-tag">Answer 1</span>
+						<div class="answer-card">
+							<h2><code>&lt;img&gt;</code></h2>
+							<p>Proposed in February 1993 for NCSA Mosaic—still one of the most used tags on the web.</p>
+						</div>
+					</section>
+				</section>
+
+				<section>
+					<section>
+						<span class="round-tag">Question 2 • CSS Lore</span>
+						<h2>Which named CSS color honors Eric Meyer's daughter?</h2>
+						<p><small>Press <code>↓</code> to reveal the answer</small></p>
+						<aside class="notes">Hex value is #663399, standardized in CSS Color Module Level 4.</aside>
+					</section>
+					<section>
+						<span class="round-tag">Answer 2</span>
+						<div class="answer-card" style="background: rgba(102, 51, 153, 0.35); border-color: #a855f7;">
+							<h2><code>rebeccapurple</code> (<code>#663399</code>)</h2>
+							<p>Added to CSS Color Level 4 in 2014 in memory of Rebecca Alison Meyer.</p>
+						</div>
+					</section>
+				</section>
+
+				<section>
+					<section>
+						<span class="round-tag">Question 3 • Computer Science</span>
+						<h2>What HTTP status code means "I'm a teapot"?</h2>
+						<p><small>Press <code>↓</code> to reveal the answer</small></p>
+						<aside class="notes">Defined in RFC 2324 (Hyper Text Coffee Pot Control Protocol) on April 1, 1998.</aside>
+					</section>
+					<section>
+						<span class="round-tag">Answer 3</span>
+						<div class="answer-card">
+							<h2><code>418</code></h2>
+							<p>From RFC 2324 (HTCPCP, April Fools' Day 1998) and still reserved in HTTP specs today.</p>
+						</div>
+					</section>
+				</section>
+
+				<section>
+					<span class="round-tag">Final Tally</span>
+					<h2>Thanks for Playing!</h2>
+					<p>Check the top scoreboard to crown tonight's winner.</p>
+				</section>
+			</div>
+		</div>
+
+		<script src="../../dist/reveal.js"></script>
+		<script src="../../dist/plugin/notes.js"></script>
+		<script>
+			Reveal.initialize({
+				hash: true,
+				plugins: [RevealNotes],
+			});
+
+			const hostBar = document.getElementById('host-bar');
+			Reveal.addKeyBinding({ keyCode: 84, key: 'T', description: 'Toggle trivia scoreboard' }, () => {
+				hostBar.hidden = !hostBar.hidden;
+			});
+
+			// Scoreboard state
+			const scores = { a: 0, b: 0, c: 0 };
+			hostBar.addEventListener('click', (event) => {
+				const btn = event.target.closest('button[data-team]');
+				if (!btn) return;
+				const team = btn.dataset.team;
+				const delta = Number(btn.dataset.delta);
+				scores[team] = Math.max(0, scores[team] + delta);
+				document.getElementById(`score-${team}`).textContent = String(scores[team]);
+			});
+
+			// Pausable countdown timer
+			let remaining = 30;
+			let intervalId = 0;
+			const displayEl = document.getElementById('timer-display');
+			const toggleBtn = document.getElementById('btn-timer-toggle');
+			const resetBtn = document.getElementById('btn-timer-reset');
+
+			function renderTimer() {
+				displayEl.textContent = `${remaining}s`;
+			}
+
+			function stopTimer() {
+				if (intervalId) {
+					clearInterval(intervalId);
+					intervalId = 0;
+				}
+				toggleBtn.textContent = 'Start';
+			}
+
+			toggleBtn.addEventListener('click', () => {
+				if (intervalId) {
+					stopTimer();
+					return;
+				}
+				if (remaining <= 0) remaining = 30;
+				toggleBtn.textContent = 'Pause';
+				intervalId = window.setInterval(() => {
+					remaining -= 1;
+					renderTimer();
+					if (remaining <= 0) {
+						stopTimer();
+						displayEl.textContent = "Time's up!";
+					}
+				}, 1000);
+			});
+
+			resetBtn.addEventListener('click', () => {
+				stopTimer();
+				remaining = 30;
+				renderTimer();
+			});
+		</script>
+	</body>
+</html>
