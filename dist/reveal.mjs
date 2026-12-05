@@ -57,6 +57,7 @@ var e = (e, t) => {
 		"plugins",
 		"postMessage",
 		"postMessageEvents",
+		"postMessageOrigin",
 		"autoAnimateEasing",
 		"parallaxBackgroundImage",
 		"__proto__",
@@ -2190,6 +2191,7 @@ var he = class {
 	defaultTiming: null,
 	postMessage: !0,
 	postMessageEvents: !1,
+	postMessageOrigin: null,
 	focusBodyOnPageVisibilityChange: !0,
 	transition: "slide",
 	transitionSpeed: "default",
@@ -2357,7 +2359,15 @@ function z(a, s) {
 				eventName: t,
 				state: It()
 			};
-			e(r, n), window.parent.postMessage(JSON.stringify(r), "*");
+			e(r, n);
+			let i = JSON.stringify(r);
+			if (Array.isArray(f.postMessageOrigin)) f.postMessageOrigin.forEach((e) => {
+				typeof e == "string" && e.length > 0 && window.parent.postMessage(i, e);
+			});
+			else {
+				let e = typeof f.postMessageOrigin == "string" && f.postMessageOrigin.length > 0 ? f.postMessageOrigin : "*";
+				window.parent.postMessage(i, e);
+			}
 		}
 	}
 	function X() {
@@ -2772,6 +2782,10 @@ function z(a, s) {
 		f.autoSlideStoppable && Bt();
 	}
 	function Yt(e) {
+		if (f.postMessageOrigin) {
+			let t = Array.isArray(f.postMessageOrigin) ? f.postMessageOrigin : [f.postMessageOrigin];
+			if (!t.includes("*") && !t.includes(e.origin)) return;
+		}
 		let t = e.data;
 		if (typeof t == "string" && t.charAt(0) === "{" && t.charAt(t.length - 1) === "}") {
 			try {

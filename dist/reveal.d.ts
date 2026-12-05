@@ -435,7 +435,7 @@ declare const Reveal: {
 		 */
 		previewIframe(url: string): void;
 		previewImage(url: string, fitMode?: string): void;
-		previewVideo(url: string, fitMode?: string): void;
+		previewVideo(url: string, fitMode?: string, mediaOptions?: Record<string, string>): void;
 
 		/**
 		 * Starts or stops embedded media content inside an element.

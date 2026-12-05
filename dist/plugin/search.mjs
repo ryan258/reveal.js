@@ -1,34 +1,37 @@
 //#endregion
 //#region plugin/search/index.ts
 var e = () => {
-	let e, t, n, r, i, a, o, s;
-	function c() {
-		t = document.createElement("div"), t.classList.add("searchbox"), t.style.position = "absolute", t.style.top = "10px", t.style.right = "10px", t.style.zIndex = 10, t.innerHTML = "<input type=\"search\" class=\"searchinput\" placeholder=\"Search...\" style=\"vertical-align: top;\"/>", n = t.querySelector(".searchinput"), n.style.width = "240px", n.style.fontSize = "14px", n.style.padding = "4px 6px", n.style.color = "#000", n.style.background = "#fff", n.style.borderRadius = "2px", n.style.border = "0", n.style.outline = "0", n.style.boxShadow = "0 2px 18px rgba(0, 0, 0, 0.2)", n.style["-webkit-appearance"] = "none", e.getRevealElement().appendChild(t), n.addEventListener("keyup", function(e) {
+	let e, t, n, r, i = null, a, o, s, c;
+	function l() {
+		t = document.createElement("div"), t.classList.add("searchbox"), t.style.position = "absolute", t.style.top = "10px", t.style.right = "10px", t.style.zIndex = 10, t.innerHTML = "<input type=\"search\" class=\"searchinput\" placeholder=\"Search...\" aria-label=\"Search slides\" style=\"vertical-align: top;\"/>", n = t.querySelector(".searchinput"), n.style.width = "240px", n.style.fontSize = "14px", n.style.padding = "4px 6px", n.style.color = "#000", n.style.background = "#fff", n.style.borderRadius = "2px", n.style.border = "0", n.style.outline = "0", n.style.boxShadow = "0 2px 18px rgba(0, 0, 0, 0.2)", n.style["-webkit-appearance"] = "none", e.getRevealElement().appendChild(t), n.addEventListener("keyup", function(e) {
 			switch (e.keyCode) {
 				case 13:
-					e.preventDefault(), f(), o = !1;
+					e.preventDefault(), p(), s = !1;
 					break;
-				default: o = !0;
+				case 27:
+					e.preventDefault(), d();
+					break;
+				default: s = !0;
 			}
-		}, !1), u();
-	}
-	function l() {
-		t || c(), t.style.display = "inline", n.focus(), n.select();
+		}, !1), d();
 	}
 	function u() {
-		t || c(), t.style.display = "none", s && s.remove();
+		t || l(), i = document.activeElement instanceof HTMLElement ? document.activeElement : null, t.style.display = "inline", n.focus(), n.select();
 	}
 	function d() {
-		t || c(), t.style.display === "inline" ? u() : l();
+		t || l(), t.style.display = "none", c && c.remove(), i && i.isConnected && (i.focus(), i = null);
 	}
 	function f() {
-		if (o) {
-			var t = n.value;
-			t === "" ? (s && s.remove(), i = null) : (s ||= new p(e.getSlidesElement()), i = s.apply(t), a = 0);
-		}
-		i && (i.length && i.length <= a && (a = 0), i.length > a && (e.slide(i[a].h, i[a].v), a++));
+		t || l(), t.style.display === "inline" ? d() : u();
 	}
-	function p(t, n) {
+	function p() {
+		if (s) {
+			var t = n.value;
+			t === "" ? (c && c.remove(), a = null) : (c ||= new m(e.getSlidesElement()), a = c.apply(t), o = 0);
+		}
+		a && (a.length && a.length <= o && (o = 0), a.length > o && (e.slide(a[o].h, a[o].v), o++));
+	}
+	function m(t, n) {
 		var r = (typeof t == "string" ? document.getElementById(t) : t) || document.body, i = n || "EM", a = RegExp("^(?:" + i + "|SCRIPT|STYLE|NOSCRIPT|TEXTAREA|ASIDE|FORM)$"), o = [
 			"#ff6",
 			"#a0ffff",
@@ -76,15 +79,15 @@ var e = () => {
 		id: "search",
 		init: (t) => {
 			e = t, e.registerKeyboardShortcut("CTRL + Shift + F", "Search"), r = function(e) {
-				e.key === "F" && e.shiftKey && (e.ctrlKey || e.metaKey) && (e.preventDefault(), d());
+				typeof e.key == "string" && e.key.toLowerCase() === "f" && e.shiftKey && (e.ctrlKey || e.metaKey) && (e.preventDefault(), f());
 			}, document.addEventListener("keydown", r, !1);
 		},
 		destroy: () => {
-			r &&= (document.removeEventListener("keydown", r, !1), null), s &&= (s.remove(), null), t && (t.remove(), t = null, n = null);
+			r &&= (document.removeEventListener("keydown", r, !1), null), c &&= (c.remove(), null), t && (t.remove(), t = null, n = null);
 		},
-		open: l,
-		close: u,
-		toggle: d
+		open: u,
+		close: d,
+		toggle: f
 	};
 };
 //#endregion
