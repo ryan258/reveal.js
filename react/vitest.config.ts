@@ -6,7 +6,7 @@ export default defineConfig({
 	plugins: [react()],
 	resolve: {
 		alias: {
-			'reveal.js': resolve(__dirname, '../js/index.ts'),
+			'reveal.js': resolve(import.meta.dirname, '../js/index.ts'),
 		},
 	},
 	test: {

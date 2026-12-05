@@ -1,7 +1,10 @@
 name: Tests
 
 on:
-  - push
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
 
 permissions:
   contents: read
@@ -24,8 +27,12 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      - run: npm install
+      - run: npm ci
       - run: npm run build --if-present
+      - run: npm run typecheck:types
       - run: npm test
         env:
           CI: true
+      - run: npm ci --prefix react
+      - run: npm run react:build
+      - run: npm run react:test

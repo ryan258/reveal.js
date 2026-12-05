@@ -126,7 +126,7 @@ async function main() {
 		const files = globSync(pattern, {
 			nodir: true,
 			dot: false,
-			ignore: ['./examples/**', './test/**', './react/**', './README.md', './AGENTS.md'],
+			ignore: ['./examples/**', './test/**', './react/**', './docs/**', './wc/**', './dist/**/*.d.ts', './README.md', './ROADMAP.md', './AGENTS.md', './CLAUDE.md'],
 		});
 		for (const file of files) {
 			const filePath = path.resolve(file);

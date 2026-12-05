@@ -7,20 +7,20 @@ export default defineConfig({
 	plugins: [
 		react(),
 		dts({
-			include: [resolve(__dirname, 'src')],
+			include: [resolve(import.meta.dirname, 'src')],
 			exclude: [
-				resolve(__dirname, 'src/__tests__'),
-				resolve(__dirname, 'src/**/*.test.ts'),
-				resolve(__dirname, 'src/**/*.test.tsx'),
+				resolve(import.meta.dirname, 'src/__tests__'),
+				resolve(import.meta.dirname, 'src/**/*.test.ts'),
+				resolve(import.meta.dirname, 'src/**/*.test.tsx'),
 			],
-			tsconfigPath: resolve(__dirname, 'tsconfig.json'),
+			tsconfigPath: resolve(import.meta.dirname, 'tsconfig.json'),
 		}),
 	],
 	build: {
-		outDir: resolve(__dirname, 'dist'),
+		outDir: resolve(import.meta.dirname, 'dist'),
 		emptyOutDir: true,
 		lib: {
-			entry: resolve(__dirname, 'src/index.ts'),
+			entry: resolve(import.meta.dirname, 'src/index.ts'),
 			formats: ['es'],
 			fileName: () => 'index.mjs',
 		},
