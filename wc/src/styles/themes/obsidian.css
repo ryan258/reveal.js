@@ -1,0 +1,82 @@
+/* Obsidian — Modern dark design-token theme (zero Sass) */
+@layer deck-theme {
+	:root {
+		--deck-bg: #0b1020;
+		--deck-surface: #111827;
+		--deck-fg: #f1f5f9;
+		--deck-muted: #94a3b8;
+		--deck-accent: #38bdf8;
+		--deck-accent-2: #a78bfa;
+		--deck-font-heading: system-ui, -apple-system, 'Segoe UI', sans-serif;
+		--deck-font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+		--deck-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	}
+
+	slide-page {
+		color: var(--deck-fg);
+		font-size: clamp(1.05rem, 2.2vw, 1.55rem);
+		line-height: 1.55;
+
+		& h1,
+		& h2,
+		& h3 {
+			font-family: var(--deck-font-heading);
+			letter-spacing: -0.025em;
+			line-height: 1.15;
+			margin: 0 0 0.6em;
+		}
+
+		& h1 {
+			font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+			background: linear-gradient(120deg, var(--deck-fg), var(--deck-accent));
+			-webkit-background-clip: text;
+			background-clip: text;
+			color: transparent;
+		}
+
+		& h2 {
+			font-size: clamp(1.6rem, 3.6vw, 2.75rem);
+		}
+
+		& p {
+			max-width: 60ch;
+			margin: 0.45em 0;
+			color: color-mix(in srgb, var(--deck-fg) 88%, transparent);
+		}
+
+		& a {
+			color: var(--deck-accent);
+			text-underline-offset: 0.2em;
+		}
+
+		& code {
+			font-family: var(--deck-font-mono);
+			font-size: 0.85em;
+			padding: 0.12em 0.4em;
+			border-radius: 0.35em;
+			background: color-mix(in srgb, var(--deck-fg) 10%, transparent);
+		}
+
+		& pre {
+			max-width: min(56rem, 90vw);
+			width: 100%;
+			text-align: left;
+			padding: 1.1rem 1.35rem;
+			border-radius: 0.75rem;
+			overflow-x: auto;
+			background: color-mix(in srgb, var(--deck-surface) 92%, #000);
+			border: 1px solid color-mix(in srgb, var(--deck-fg) 12%, transparent);
+		}
+
+		& pre code {
+			padding: 0;
+			background: transparent;
+		}
+
+		& ul,
+		& ol {
+			text-align: left;
+			max-width: 52ch;
+		}
+	}
+}

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Speaker View — Slide Deck</title>
+		<style>
+			:root {
+				color-scheme: dark;
+				--bg: #0b1020;
+				--panel: #111827;
+				--border: rgba(241, 245, 249, 0.14);
+				--fg: #f1f5f9;
+				--muted: #94a3b8;
+				--accent: #38bdf8;
+			}
+			* { box-sizing: border-box; }
+			body {
+				margin: 0;
+				min-height: 100dvh;
+				background: var(--bg);
+				color: var(--fg);
+				font-family: system-ui, -apple-system, sans-serif;
+				display: grid;
+				grid-template-rows: auto 1fr auto;
+				gap: 1rem;
+				padding: 1.25rem;
+			}
+			header {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				justify-content: space-between;
+				gap: 1rem;
+				padding: 0.85rem 1.1rem;
+				background: var(--panel);
+				border: 1px solid var(--border);
+				border-radius: 0.75rem;
+			}
+			.timers {
+				display: flex;
+				gap: 1.5rem;
+				font-variant-numeric: tabular-nums;
+				font-size: 1.15rem;
+			}
+			.timers span small {
+				display: block;
+				font-size: 0.7rem;
+				text-transform: uppercase;
+				color: var(--muted);
+			}
+			main {
+				display: grid;
+				grid-template-columns: 1.2fr 1fr;
+				gap: 1rem;
+			}
+			@media (max-width: 760px) {
+				main { grid-template-columns: 1fr; }
+			}
+			section {
+				background: var(--panel);
+				border: 1px solid var(--border);
+				border-radius: 0.75rem;
+				padding: 1.1rem 1.25rem;
+				display: flex;
+				flex-direction: column;
+				gap: 0.65rem;
+			}
+			h2 {
+				margin: 0;
+				font-size: 0.8rem;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				color: var(--muted);
+			}
+			.slide-title {
+				font-size: 1.5rem;
+				font-weight: 650;
+				color: var(--fg);
+			}
+			.next-title {
+				font-size: 1.1rem;
+				color: var(--accent);
+			}
+			.notes {
+				white-space: pre-wrap;
+				font-size: 1.1rem;
+				line-height: 1.6;
+				color: var(--fg);
+				flex: 1;
+				overflow: auto;
+			}
+			footer {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.65rem;
+				align-items: center;
+			}
+			button {
+				padding: 0.6rem 1rem;
+				border-radius: 0.5rem;
+				border: 1px solid var(--border);
+				background: var(--panel);
+				color: var(--fg);
+				cursor: pointer;
+				font-size: 0.9rem;
+			}
+			button:hover {
+				border-color: var(--accent);
+			}
+			.meta {
+				margin-left: auto;
+				color: var(--muted);
+				font-size: 0.85rem;
+				font-variant-numeric: tabular-nums;
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<strong>Speaker View (BroadcastChannel)</strong>
+			<div class="timers">
+				<span><small>Elapsed</small><strong id="elapsed">00:00:00</strong></span>
+				<span><small>Clock</small><strong id="clock">--:--</strong></span>
+			</div>
+		</header>
+
+		<main>
+			<section>
+				<h2>Current Slide</h2>
+				<div id="current-title" class="slide-title">Waiting for deck...</div>
+				<h2>Up Next</h2>
+				<div id="next-title" class="next-title">—</div>
+			</section>
+
+			<section>
+				<h2>Speaker Notes</h2>
+				<div id="notes" class="notes">No notes on this slide.</div>
+			</section>
+		</main>
+
+		<footer>
+			<button type="button" id="btn-prev">◀ Prev</button>
+			<button type="button" id="btn-next">Next ▶</button>
+			<button type="button" id="btn-pause">Blackout (B)</button>
+			<button type="button" id="btn-reset-timer">Reset Timer</button>
+			<span class="meta" id="slide-counter">0 / 0</span>
+		</footer>
+
+		<script type="module">
+			import { SyncChannel } from './src/core/sync-channel.js';
+
+			const params = new URLSearchParams(window.location.search);
+			const channelName = params.get('channel') || 'slide-deck:/wc/demo.html';
+
+			const currentTitleEl = document.getElementById('current-title');
+			const nextTitleEl = document.getElementById('next-title');
+			const notesEl = document.getElementById('notes');
+			const counterEl = document.getElementById('slide-counter');
+			const elapsedEl = document.getElementById('elapsed');
+			const clockEl = document.getElementById('clock');
+
+			let startedAt = Date.now();
+
+			const formatDuration = (ms) => {
+				const totalSec = Math.floor(ms / 1000);
+				const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+				const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+				const s = String(totalSec % 60).padStart(2, '0');
+				return `${h}:${m}:${s}`;
+			};
+
+			setInterval(() => {
+				elapsedEl.textContent = formatDuration(Date.now() - startedAt);
+				clockEl.textContent = new Date().toLocaleTimeString([], {
+					hour: '2-digit',
+					minute: '2-digit',
+				});
+			}, 500);
+
+			const sync = new SyncChannel(channelName, (msg) => {
+				if (msg.type === 'state') {
+					currentTitleEl.textContent = msg.currentTitle || 'Untitled slide';
+					nextTitleEl.textContent = msg.nextTitle || 'End of presentation';
+					notesEl.textContent = msg.currentNotes || 'No notes on this slide.';
+					const total = msg.state?.total || 0;
+					const past = msg.state?.past || 0;
+					counterEl.textContent = total > 0 ? `${past + 1} / ${total}` : '0 / 0';
+				}
+			});
+
+			document.getElementById('btn-prev').addEventListener('click', () => {
+				sync.send('command', { action: 'prev' });
+			});
+			document.getElementById('btn-next').addEventListener('click', () => {
+				sync.send('command', { action: 'next' });
+			});
+			document.getElementById('btn-pause').addEventListener('click', () => {
+				sync.send('command', { action: 'togglePause' });
+			});
+			document.getElementById('btn-reset-timer').addEventListener('click', () => {
+				startedAt = Date.now();
+			});
+
+			window.addEventListener('keydown', (event) => {
+				if (event.key === 'ArrowRight' || event.key === ' ') {
+					event.preventDefault();
+					sync.send('command', { action: 'next' });
+				} else if (event.key === 'ArrowLeft') {
+					event.preventDefault();
+					sync.send('command', { action: 'prev' });
+				} else if (event.key.toLowerCase() === 'b') {
+					sync.send('command', { action: 'togglePause' });
+				}
+			});
+
+			sync.send('speaker:ready');
+		</script>
+	</body>
+</html>

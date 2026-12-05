@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Slide Deck — Plain JS + Web Components Demo</title>
+		<link rel="stylesheet" href="./src/styles/deck-light.css" />
+		<link id="theme-link" rel="stylesheet" href="./src/styles/themes/obsidian.css" />
+		<script type="module" src="./src/index.js"></script>
+		<style>
+			.toolbar {
+				position: fixed;
+				top: 0.9rem;
+				right: 1rem;
+				z-index: 30;
+				display: flex;
+				gap: 0.45rem;
+			}
+			.toolbar button {
+				padding: 0.38rem 0.7rem;
+				border-radius: 0.5rem;
+				border: 1px solid color-mix(in srgb, var(--deck-fg) 18%, transparent);
+				background: color-mix(in srgb, var(--deck-surface) 84%, transparent);
+				color: var(--deck-fg);
+				font-size: 0.78rem;
+				cursor: pointer;
+				backdrop-filter: blur(8px);
+			}
+			.toolbar button:hover {
+				border-color: var(--deck-accent);
+			}
+			@media print {
+				.toolbar { display: none; }
+			}
+		</style>
+	</head>
+	<body>
+		<div class="toolbar">
+			<button type="button" id="btn-theme">Switch Theme</button>
+			<button type="button" id="btn-overview">Overview (O)</button>
+			<button type="button" id="btn-scroll">Scroll View</button>
+			<button type="button" id="btn-speaker">Speaker View (S)</button>
+			<button type="button" id="btn-help">Help (?)</button>
+		</div>
+
+		<slide-deck id="demo-deck" hash controls progress slide-number view-transition>
+			<slide-page id="welcome">
+				<h1>Plain JS + Web Components</h1>
+				<p>Zero build step. Zero runtime dependencies. Native ES Modules, Shadow DOM chrome, and Light DOM slides.</p>
+				<p><small>Press <code>→</code> or <code>Space</code> to begin, or <code>?</code> for shortcuts.</small></p>
+				<slide-notes>
+Welcome to the clean-room Web Components demo!
+Highlight zero-build ESM, Shadow DOM chrome, and Light DOM slides.
+				</slide-notes>
+			</slide-page>
+
+			<slide-stack>
+				<slide-page id="steps" background="linear-gradient(135deg, #0f172a, #1e1b4b)">
+					<h2>Progressive Reveals &amp; Vertical Stacks</h2>
+					<slide-step><p>1. Native <code>&lt;slide-step&gt;</code> elements reveal in DOM or explicit <code>order</code>.</p></slide-step>
+					<slide-step effect="zoom"><p>2. Press <code>↓</code> or <code>Space</code> to drill into the vertical slide below.</p></slide-step>
+					<slide-step effect="fade"><p>3. Non-active slides automatically get native <code>inert</code> for WCAG compliance.</p></slide-step>
+					<slide-notes>Demonstrate stepping with Space and vertical navigation with Down Arrow.</slide-notes>
+				</slide-page>
+
+				<slide-page id="deep-dive" background="#111827">
+					<h2>Vertical Deep Dive</h2>
+					<p>Great for Q&amp;A backup material, architecture diagrams, or code walkthroughs.</p>
+					<pre><code>&lt;slide-deck hash controls progress&gt;
+  &lt;slide-page&gt;&lt;h1&gt;Hello&lt;/h1&gt;&lt;/slide-page&gt;
+&lt;/slide-deck&gt;</code></pre>
+					<slide-notes>Mention that this entire file runs with zero bundler and zero Sass.</slide-notes>
+				</slide-page>
+			</slide-stack>
+
+			<slide-page id="native-platform">
+				<h2>Built on Modern Platform Primitives</h2>
+				<ul>
+					<li><strong>Native <code>&lt;dialog&gt;</code></strong> for Help (<code>?</code>), Jump (<code>G</code>), and Search (<code>Ctrl/Cmd+Shift+F</code>)</li>
+					<li><strong><code>BroadcastChannel</code></strong> for CSP-safe Speaker View (<code>S</code>)</li>
+					<li><strong>CSS Scroll Snap + <code>IntersectionObserver</code></strong> for Scroll View</li>
+					<li><strong>CSS Nesting + Custom Properties</strong> for zero-Sass themes</li>
+				</ul>
+				<slide-notes>Try pressing S to open Speaker View and control slides from the second window.</slide-notes>
+			</slide-page>
+
+			<slide-page id="end" background="linear-gradient(135deg, #0c4a6e, #0b1020)">
+				<h2>Ready to Present</h2>
+				<p>Print to PDF anytime with <code>Cmd/Ctrl+P</code>, or press <code>O</code> to inspect the overview grid.</p>
+				<slide-notes>Wrap up and take questions.</slide-notes>
+			</slide-page>
+		</slide-deck>
+
+		<script type="module">
+			const deck = document.getElementById('demo-deck');
+			const themeLink = document.getElementById('theme-link');
+			let isObsidian = true;
+
+			document.getElementById('btn-theme').addEventListener('click', () => {
+				isObsidian = !isObsidian;
+				themeLink.href = isObsidian
+					? './src/styles/themes/obsidian.css'
+					: './src/styles/themes/paper.css';
+			});
+			document.getElementById('btn-overview').addEventListener('click', () => deck.toggleOverview());
+			document.getElementById('btn-scroll').addEventListener('click', () => deck.toggleScrollView());
+			document.getElementById('btn-speaker').addEventListener('click', () => deck.openSpeakerView());
+			document.getElementById('btn-help').addEventListener('click', () => deck.openHelp());
+		</script>
+	</body>
+</html>
