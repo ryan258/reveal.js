@@ -810,7 +810,20 @@ export default function( revealElement, options ) {
 
 			Util.extend( message, data );
 
-			window.parent.postMessage( JSON.stringify( message ), '*' );
+			const payload = JSON.stringify( message );
+			if( Array.isArray( config.postMessageOrigin ) ) {
+				config.postMessageOrigin.forEach( origin => {
+					if( typeof origin === 'string' && origin.length > 0 ) {
+						window.parent.postMessage( payload, origin );
+					}
+				} );
+			}
+			else {
+				const targetOrigin = typeof config.postMessageOrigin === 'string' && config.postMessageOrigin.length > 0
+					? config.postMessageOrigin
+					: '*';
+				window.parent.postMessage( payload, targetOrigin );
+			}
 		}
 
 	}
@@ -2620,6 +2633,15 @@ export default function( revealElement, options ) {
 	* Listener for post message events posted to this window.
 	*/
 	function onPostMessage( event ) {
+
+		if( config.postMessageOrigin ) {
+			const allowedOrigins = Array.isArray( config.postMessageOrigin )
+				? config.postMessageOrigin
+				: [ config.postMessageOrigin ];
+			if( !allowedOrigins.includes( '*' ) && !allowedOrigins.includes( event.origin ) ) {
+				return;
+			}
+		}
 
 		let data = event.data;
 

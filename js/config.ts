@@ -612,6 +612,15 @@ interface RevealConfig {
 	postMessageEvents?: boolean;
 
 	/**
+	 * Restricts inbound and outbound postMessage communication to one or more
+	 * allowed origins (e.g. 'https://example.com' or ['https://a.com', 'https://b.com']).
+	 * When null or unset, defaults to '*' for backwards compatibility.
+	 *
+	 * @defaultValue null
+	 */
+	postMessageOrigin?: string | string[] | null;
+
+	/**
 	 * Focuses body when page changes visibility to ensure keyboard shortcuts work
 	 *
 	 * @defaultValue true
@@ -929,6 +938,7 @@ const defaultConfig: RevealConfig = {
 
 	postMessage: true,
 	postMessageEvents: false,
+	postMessageOrigin: null,
 
 	focusBodyOnPageVisibilityChange: true,
 

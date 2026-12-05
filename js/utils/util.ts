@@ -241,6 +241,7 @@ export const getQueryHash = (): Record<string, DeserializedValue> => {
 		'plugins',
 		'postMessage',
 		'postMessageEvents',
+		'postMessageOrigin',
 		'autoAnimateEasing',
 		'parallaxBackgroundImage',
 		'__proto__',

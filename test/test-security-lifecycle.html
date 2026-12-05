@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+
+	<head>
+		<meta charset="utf-8">
+
+		<title>reveal.js - Security & Lifecycle Tests</title>
+	</head>
+
+	<body style="overflow: auto;">
+
+		<div id="qunit"></div>
+		<div id="qunit-fixture"></div>
+
+		<div class="reveal deck-single" style="display: none;">
+			<div class="slides">
+				<section>Only Slide <em>emphasis</em> (a+b)</section>
+			</div>
+		</div>
+
+		<div class="reveal deck-main" style="display: none;">
+			<div class="slides">
+				<section>Slide 1 <em>keep me</em> (foo[0])</section>
+				<section>
+					<section>Vertical 1</section>
+					<section>Vertical 2</section>
+				</section>
+			</div>
+		</div>
+
+		<script type="module">
+			import 'reveal.css';
+			import 'qunit/qunit/qunit.css';
+			import QUnit from 'qunit';
+			import Reveal from 'reveal.js';
+			import RevealSearch from 'reveal.js/plugin/search';
+			import RevealZoom from 'reveal.js/plugin/zoom';
+			import { extend, getQueryHash } from '../js/utils/util.ts';
+
+			QUnit.module( 'Security & Lifecycle' );
+
+			QUnit.test( 'extend blocks prototype pollution keys', function( assert ) {
+				const target = {};
+				const payload = JSON.parse( '{"__proto__":{"polluted":true},"safe":"ok"}' );
+				extend( target, payload );
+
+				assert.strictEqual( target.safe, 'ok', 'copies safe own properties' );
+				assert.strictEqual( ({}).polluted, undefined, 'does not pollute Object.prototype' );
+			} );
+
+			QUnit.test( 'getQueryHash strips sensitive and injection-prone keys', function( assert ) {
+				const originalUrl = window.location.href;
+				window.history.replaceState(
+					null,
+					'',
+					'?transition=fade&plugins=bad&postMessage=false&postMessageEvents=true&postMessageOrigin=https://evil.test&dependencies=bad&parallaxBackgroundImage=bad&__proto__=bad'
+				);
+
+				try {
+					const query = getQueryHash();
+					assert.strictEqual( query.transition, 'fade', 'keeps benign config option' );
+					assert.strictEqual( query.plugins, undefined, 'strips plugins' );
+					assert.strictEqual( query.postMessage, undefined, 'strips postMessage' );
+					assert.strictEqual( query.postMessageEvents, undefined, 'strips postMessageEvents' );
+					assert.strictEqual( query.postMessageOrigin, undefined, 'strips postMessageOrigin' );
+					assert.strictEqual( query.dependencies, undefined, 'strips dependencies' );
+					assert.strictEqual( query.parallaxBackgroundImage, undefined, 'strips parallaxBackgroundImage' );
+					assert.strictEqual( Object.prototype.hasOwnProperty.call( query, '__proto__' ), false, 'strips __proto__' );
+				}
+				finally {
+					window.history.replaceState( null, '', originalUrl );
+				}
+			} );
+
+			QUnit.test( 'single-slide getProgress returns 0 instead of NaN', async function( assert ) {
+				const deck = new Reveal( document.querySelector( '.deck-single' ), { embedded: true } );
+				await deck.initialize();
+
+				assert.strictEqual( deck.getProgress(), 0, 'getProgress is 0 for 1 slide' );
+				assert.strictEqual( deck.isVerticalStack( null ), false, 'isVerticalStack handles null safely' );
+
+				deck.destroy();
+			} );
+
+			QUnit.test( 'isVerticalStack, postMessageOrigin, and previewMedia protocol checks', async function( assert ) {
+				const deck = new Reveal( document.querySelector( '.deck-main' ), {
+					embedded: true,
+					postMessage: true,
+					postMessageOrigin: 'https://trusted.example'
+				} );
+				await deck.initialize();
+
+				const slides = deck.getHorizontalSlides();
+				assert.strictEqual( deck.isVerticalStack( slides[0] ), false, 'flat slide is not a stack' );
+				assert.strictEqual( deck.isVerticalStack( slides[1] ), true, 'nested slide is a stack' );
+
+				// Malformed JSON and untrusted origin must be ignored without throwing
+				window.dispatchEvent( new MessageEvent( 'message', {
+					data: '{not-valid-json}',
+					origin: 'https://trusted.example'
+				} ) );
+				window.dispatchEvent( new MessageEvent( 'message', {
+					data: JSON.stringify( { method: 'slide', args: [ 1 ] } ),
+					origin: 'https://untrusted.example'
+				} ) );
+				assert.strictEqual( deck.getIndices().h, 0, 'ignores postMessage from untrusted origin' );
+
+				window.dispatchEvent( new MessageEvent( 'message', {
+					data: JSON.stringify( { method: 'slide', args: [ 1 ] } ),
+					origin: 'https://trusted.example'
+				} ) );
+				assert.strictEqual( deck.getIndices().h, 1, 'accepts postMessage from allowed origin' );
+
+				// Dangerous media URLs must not open the overlay
+				deck.previewImage( 'javascript:alert(1)' );
+				assert.strictEqual( deck.isOverlayOpen(), false, 'blocks javascript: image preview' );
+				deck.previewVideo( 'javascript:alert(1)' );
+				assert.strictEqual( deck.isOverlayOpen(), false, 'blocks javascript: video preview' );
+
+				deck.destroy();
+			} );
+
+			QUnit.test( 'search plugin escapes regex metacharacters and preserves existing <em> tags', async function( assert ) {
+				const deck = new Reveal( document.querySelector( '.deck-main' ), {
+					embedded: true,
+					plugins: [ RevealSearch, RevealZoom ]
+				} );
+				await deck.initialize();
+
+				const search = deck.getPlugin( 'search' );
+				search.open();
+				const input = deck.getRevealElement().querySelector( '.searchinput' );
+				assert.strictEqual( input.getAttribute( 'aria-label' ), 'Search slides', 'search input has aria-label' );
+
+				input.value = '(foo[0])';
+				input.dispatchEvent( new KeyboardEvent( 'keyup', { key: ')' } ) );
+				input.dispatchEvent( new KeyboardEvent( 'keyup', { keyCode: 13 } ) );
+
+				const highlights = deck.getSlidesElement().querySelectorAll( 'em[data-reveal-search-highlight]' );
+				assert.strictEqual( highlights.length, 1, 'highlights literal regex metacharacters' );
+
+				search.close();
+				assert.strictEqual( deck.getSlidesElement().querySelectorAll( 'em[data-reveal-search-highlight]' ).length, 0, 'removes search highlights on close' );
+				assert.strictEqual( deck.getSlidesElement().querySelectorAll( 'em' ).length, 1, 'preserves author <em> elements' );
+
+				deck.destroy();
+				assert.strictEqual( deck.getRevealElement().querySelector( '.searchbox' ), null, 'search DOM cleaned up on destroy' );
+			} );
+		</script>
+
+	</body>
+</html>
