@@ -9,7 +9,7 @@ import { markedSmartypants } from 'marked-smartypants';
 
 const DEFAULT_SLIDE_SEPARATOR = '\r?\n---\r?\n',
 	  DEFAULT_VERTICAL_SEPARATOR = null,
-	  DEFAULT_NOTES_SEPARATOR = '^\s*notes?:',
+	  DEFAULT_NOTES_SEPARATOR = '^\\s*notes?:',
 	  DEFAULT_ELEMENT_ATTRIBUTES_SEPARATOR = '\\\.element\\\s*?(.+?)$',
 	  DEFAULT_SLIDE_ATTRIBUTES_SEPARATOR = '\\\.slide:\\\s*?(\\\S.+?)$';
 
@@ -81,7 +81,7 @@ const Plugin = () => {
 			if( /data\-(markdown|separator|vertical|notes)/gi.test( name ) ) continue;
 
 			if( value ) {
-				result.push( name + '="' + value + '"' );
+				result.push( name + '="' + escapeForHTML( value ) + '"' );
 			}
 			else {
 				result.push( name );
@@ -124,7 +124,7 @@ const Plugin = () => {
 
 		// prevent script end tags in the content from interfering
 		// with parsing
-		content = content.replace( /<\/script>/g, SCRIPT_END_PLACEHOLDER );
+		content = content.replace( /<\/script\s*>/gi, SCRIPT_END_PLACEHOLDER );
 
 		return '<script type="text/template">' + content + '</script>';
 
@@ -150,7 +150,10 @@ const Plugin = () => {
 
 		// iterate until all blocks between separators are stacked up
 		while( matches = separatorRegex.exec( markdown ) ) {
-			const notes = null;
+			if( matches[0].length === 0 ) {
+				separatorRegex.lastIndex++;
+				continue;
+			}
 
 			// determine direction (horizontal by default)
 			isHorizontal = horizontalSeparatorRegex.test( matches[0] );
@@ -220,7 +223,7 @@ const Plugin = () => {
 					externalPromises.push( loadExternalMarkdown( section ).then(
 
 						// Finished loading external file
-						function( xhr, url ) {
+						function( { xhr } ) {
 							section.outerHTML = slidify( xhr.responseText, {
 								separator: section.getAttribute( 'data-separator' ),
 								verticalSeparator: section.getAttribute( 'data-separator-vertical' ),
@@ -230,9 +233,9 @@ const Plugin = () => {
 						},
 
 						// Failed to load markdown
-						function( xhr, url ) {
+						function( { xhr, url } ) {
 							section.outerHTML = '<section data-state="alert">' +
-								'ERROR: The attempt to fetch ' + url + ' failed with HTTP status ' + xhr.status + '.' +
+								'ERROR: The attempt to fetch ' + escapeForHTML( url || '' ) + ' failed with HTTP status ' + xhr.status + '.' +
 								'Check your browser\'s JavaScript console for more details.' +
 								'<p>Remember that you need to serve the presentation HTML from a HTTP server.</p>' +
 								'</section>';
@@ -279,12 +282,12 @@ const Plugin = () => {
 					// file protocol yields status code 0 (useful for local debug, mobile applications etc.)
 					if ( ( xhr.status >= 200 && xhr.status < 300 ) || xhr.status === 0 ) {
 
-						resolve( xhr, url );
+						resolve( { xhr, url } );
 
 					}
 					else {
 
-						reject( xhr, url );
+						reject( { xhr, url } );
 
 					}
 				}
@@ -297,7 +300,7 @@ const Plugin = () => {
 			}
 			catch ( e ) {
 				console.warn( 'Failed to get the Markdown file ' + url + '. Make sure that the presentation and the file are served by a HTTP server and the file can be found there. ' + e );
-				resolve( xhr, url );
+				reject( { xhr, url } );
 			}
 
 		} );
@@ -359,7 +362,7 @@ const Plugin = () => {
 					}
 				}
 				let parentSection = section;
-				if( childElement.nodeName ===  "section" ) {
+				if( childElement.nodeName === 'SECTION' ) {
 					parentSection = childElement ;
 					previousParentElement = childElement ;
 				}
@@ -400,10 +403,10 @@ const Plugin = () => {
 
 			section.innerHTML = markedInstance ? markedInstance.parse( markdown ) : markdown;
 			addAttributes( 	section, section, null, section.getAttribute( 'data-element-attributes' ) ||
-							section.parentNode.getAttribute( 'data-element-attributes' ) ||
+							section.parentNode?.getAttribute?.( 'data-element-attributes' ) ||
 							DEFAULT_ELEMENT_ATTRIBUTES_SEPARATOR,
 							section.getAttribute( 'data-attributes' ) ||
-							section.parentNode.getAttribute( 'data-attributes' ) ||
+							section.parentNode?.getAttribute?.( 'data-attributes' ) ||
 							DEFAULT_SLIDE_ATTRIBUTES_SEPARATOR);
 
 			// If there were notes, we need to re-add them after
@@ -455,6 +458,7 @@ const Plugin = () => {
 					}
 
 					text = escapeForHTML( text );
+					language = escapeForHTML( language );
 
 					return `<pre><code ${lineNumbers} ${lineNumberOffset} class="${language}">${text}</code></pre>`;
 				},

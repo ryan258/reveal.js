@@ -10,6 +10,7 @@ export const MathJax4 = () => {
 
     // The reveal.js instance this plugin is attached to
     let deck;
+    let onSlideChanged = null;
 
     let defaultOptions = {
         tex: {
@@ -43,6 +44,9 @@ export const MathJax4 = () => {
                 callback = null;
             }
         };
+        script.onerror = () => {
+            console.error( 'Reveal.js MathJax4 plugin failed to load script:', url );
+        };
 
         document.head.appendChild( script );
     }
@@ -67,15 +71,24 @@ export const MathJax4 = () => {
             loadScript(url, function() {
                 // MathJax 4.0.0 uses async startup, so we need to wait for it to be ready
                 MathJax.startup.promise.then(() => {
-                    // Initial typeset after startup
-                    MathJax.typeset();
-
                     // Reprocess equations in slides when they turn visible
-                    deck.addEventListener('slidechanged', function(event) {
-                        MathJax.typeset();
-                    });
+                    onSlideChanged = function(event) {
+                        if (typeof MathJax.typesetPromise === 'function' && event?.currentSlide) {
+                            MathJax.typesetPromise([event.currentSlide]);
+                        } else {
+                            MathJax.typeset();
+                        }
+                    };
+                    deck.addEventListener('slidechanged', onSlideChanged);
                 });
             });
+        },
+
+        destroy: function() {
+            if (deck && onSlideChanged) {
+                deck.removeEventListener('slidechanged', onSlideChanged);
+                onSlideChanged = null;
+            }
         }
     };
 };

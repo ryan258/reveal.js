@@ -30,17 +30,45 @@ const Plugin = () => {
 		}
 		else {
 			speakerWindow = window.open( 'about:blank', 'reveal.js - Notes', 'width=1100,height=700' );
-			speakerWindow.marked = marked;
-			speakerWindow.document.write( speakerViewHTML );
 
 			if( !speakerWindow ) {
 				alert( 'Speaker view popup failed to open. Please make sure popups are allowed and reopen the speaker view.' );
 				return;
 			}
 
+			speakerWindow.marked = marked;
+			speakerWindow.document.write( speakerViewHTML );
+			speakerWindow.document.close();
+
 			connect();
 		}
 
+	}
+
+	let isConnected = false;
+	let isMessageListenerBound = false;
+	let onHeartbeatMessage = null;
+
+	const ALLOWED_REVEAL_API_METHODS = new Set( [
+		'getSlidesAttributes',
+		'getConfig',
+		'getSlidePastCount',
+		'getTotalSlides',
+		'getSlideNotes',
+		'getState',
+		'setState',
+		'next',
+		'prev',
+		'slide',
+		'isPaused',
+		'togglePause',
+		'toggleOverview'
+	] );
+
+	function getTargetOrigin() {
+		return window.location.origin && window.location.origin !== 'null' && window.location.protocol !== 'file:'
+			? window.location.origin
+			: '*';
 	}
 
 	/**
@@ -53,7 +81,10 @@ const Plugin = () => {
 		}
 		else {
 			speakerWindow = reconnectWindow;
-			window.addEventListener( 'message', onPostMessage );
+			if( !isMessageListenerBound ) {
+				window.addEventListener( 'message', onPostMessage );
+				isMessageListenerBound = true;
+			}
 			onConnected();
 		}
 
@@ -73,16 +104,24 @@ const Plugin = () => {
 								window.location.protocol + '//' + window.location.host + window.location.pathname + window.location.search;
 
 		// Keep trying to connect until we get a 'connected' message back
+		clearInterval( connectInterval );
 		connectInterval = setInterval( function() {
+			if( !speakerWindow || speakerWindow.closed ) {
+				clearInterval( connectInterval );
+				return;
+			}
 			speakerWindow.postMessage( JSON.stringify( {
 				namespace: 'reveal-notes',
 				type: 'connect',
 				state: deck.getState(),
 				url
-			} ), '*' );
+			} ), getTargetOrigin() );
 		}, 500 );
 
-		window.addEventListener( 'message', onPostMessage );
+		if( !isMessageListenerBound ) {
+			window.addEventListener( 'message', onPostMessage );
+			isMessageListenerBound = true;
+		}
 
 	}
 
@@ -92,13 +131,19 @@ const Plugin = () => {
 	 */
 	function callRevealApi( methodName, methodArguments, callId ) {
 
-		let result = deck[methodName].apply( deck, methodArguments );
-		speakerWindow.postMessage( JSON.stringify( {
-			namespace: 'reveal-notes',
-			type: 'return',
-			result,
-			callId
-		} ), '*' );
+		if( !ALLOWED_REVEAL_API_METHODS.has( methodName ) || typeof deck[methodName] !== 'function' ) {
+			return;
+		}
+
+		let result = deck[methodName].apply( deck, Array.isArray( methodArguments ) ? methodArguments : [] );
+		if( speakerWindow && !speakerWindow.closed ) {
+			speakerWindow.postMessage( JSON.stringify( {
+				namespace: 'reveal-notes',
+				type: 'return',
+				result,
+				callId
+			} ), getTargetOrigin() );
+		}
 
 	}
 
@@ -107,8 +152,12 @@ const Plugin = () => {
 	 */
 	function post( event ) {
 
-		let slideElement = deck.getCurrentSlide(),
-			notesElements = slideElement.querySelectorAll( 'aside.notes' ),
+		if( !speakerWindow || speakerWindow.closed ) return;
+
+		let slideElement = deck.getCurrentSlide();
+		if( !slideElement ) return;
+
+		let notesElements = slideElement.querySelectorAll( 'aside.notes' ),
 			fragmentElement = slideElement.querySelector( '.current-fragment' );
 
 		let messageData = {
@@ -155,7 +204,7 @@ const Plugin = () => {
 			messageData.markdown = notesElements[0] && typeof notesElements[0].getAttribute( 'data-markdown' ) === 'string';
 		}
 
-		speakerWindow.postMessage( JSON.stringify( messageData ), '*' );
+		speakerWindow.postMessage( JSON.stringify( messageData ), getTargetOrigin() );
 
 	}
 
@@ -166,6 +215,9 @@ const Plugin = () => {
 	function isSameOriginEvent( event ) {
 
 		try {
+			if( window.location.origin === 'null' ) {
+				return window.location.protocol === 'file:' && event.source && event.source.location.protocol === 'file:';
+			}
 			return window.location.origin === event.source.location.origin;
 		}
 		catch ( error ) {
@@ -176,9 +228,9 @@ const Plugin = () => {
 
 	function onPostMessage( event ) {
 
-		// Only allow same-origin messages
+		// Only allow same-origin messages from our speaker window
 		// (added 12/5/22 as a XSS safeguard)
-		if( isSameOriginEvent( event ) ) {
+		if( isSameOriginEvent( event ) && ( !speakerWindow || event.source === speakerWindow ) ) {
 
 			try {
 				let data = JSON.parse( event.data );
@@ -201,18 +253,22 @@ const Plugin = () => {
 	 */
 	function onConnected() {
 
-		// Monitor events that trigger a change in state
-		deck.on( 'slidechanged', post );
-		deck.on( 'fragmentshown', post );
-		deck.on( 'fragmenthidden', post );
-		deck.on( 'overviewhidden', post );
-		deck.on( 'overviewshown', post );
-		deck.on( 'paused', post );
-		deck.on( 'resumed', post );
-		deck.on( 'previewiframe', post );
-		deck.on( 'previewimage', post );
-		deck.on( 'previewvideo', post );
-		deck.on( 'closeoverlay', post );
+		if( !isConnected ) {
+			isConnected = true;
+
+			// Monitor events that trigger a change in state
+			deck.on( 'slidechanged', post );
+			deck.on( 'fragmentshown', post );
+			deck.on( 'fragmenthidden', post );
+			deck.on( 'overviewhidden', post );
+			deck.on( 'overviewshown', post );
+			deck.on( 'paused', post );
+			deck.on( 'resumed', post );
+			deck.on( 'previewiframe', post );
+			deck.on( 'previewimage', post );
+			deck.on( 'previewvideo', post );
+			deck.on( 'closeoverlay', post );
+		}
 
 		// Post the initial state
 		post();
@@ -237,9 +293,9 @@ const Plugin = () => {
 					// heartbeat from an orphaned window, reconnect it. This ensures
 					// that we remain connected to the notes even if the presentation
 					// is reloaded.
-					window.addEventListener( 'message', event => {
+					onHeartbeatMessage = event => {
 
-						if( !speakerWindow && typeof event.data === 'string' ) {
+						if( ( !speakerWindow || speakerWindow.closed ) && typeof event.data === 'string' && isSameOriginEvent( event ) ) {
 							let data;
 
 							try {
@@ -251,7 +307,8 @@ const Plugin = () => {
 								reconnectSpeakerWindow( event.source );
 							}
 						}
-					});
+					};
+					window.addEventListener( 'message', onHeartbeatMessage );
 				}
 
 				// Open the notes when the 's' key is hit
@@ -260,6 +317,42 @@ const Plugin = () => {
 				} );
 
 			}
+
+		},
+
+		destroy: function() {
+
+			clearInterval( connectInterval );
+
+			if( isMessageListenerBound ) {
+				window.removeEventListener( 'message', onPostMessage );
+				isMessageListenerBound = false;
+			}
+
+			if( onHeartbeatMessage ) {
+				window.removeEventListener( 'message', onHeartbeatMessage );
+				onHeartbeatMessage = null;
+			}
+
+			if( deck ) {
+				if( isConnected ) {
+					deck.off( 'slidechanged', post );
+					deck.off( 'fragmentshown', post );
+					deck.off( 'fragmenthidden', post );
+					deck.off( 'overviewhidden', post );
+					deck.off( 'overviewshown', post );
+					deck.off( 'paused', post );
+					deck.off( 'resumed', post );
+					deck.off( 'previewiframe', post );
+					deck.off( 'previewimage', post );
+					deck.off( 'previewvideo', post );
+					deck.off( 'closeoverlay', post );
+					isConnected = false;
+				}
+				deck.removeKeyBinding( 83 );
+			}
+
+			speakerWindow = null;
 
 		},
 

@@ -7,6 +7,7 @@
  */
 export const KaTeX = () => {
 	let deck;
+	let renderMathHandler = null;
 
 	let defaultOptions = {
 		version: 'latest',
@@ -23,6 +24,7 @@ export const KaTeX = () => {
 		let link = document.createElement('link');
 		link.rel = 'stylesheet';
 		link.href = src;
+		if (/^https?:\/\//i.test(src)) link.crossOrigin = 'anonymous';
 		document.head.appendChild(link);
 	};
 
@@ -36,6 +38,7 @@ export const KaTeX = () => {
 			script.type = 'text/javascript'
 			script.onload = resolve
 			script.onerror = reject
+			if (/^https?:\/\//i.test(src)) script.crossOrigin = 'anonymous'
 			script.src = src
 			document.head.append(script)
 		})
@@ -86,10 +89,20 @@ export const KaTeX = () => {
 					renderMath();
 				}
 				else {
-					deck.on( 'ready', renderMath.bind( this ) );
+					renderMathHandler = renderMath;
+					deck.on( 'ready', renderMathHandler );
 				}
-			});
+			}).catch( err => {
+				console.error( 'Reveal.js KaTeX plugin failed to load scripts', err );
+			} );
 
+		},
+
+		destroy: function () {
+			if ( deck && renderMathHandler ) {
+				deck.off( 'ready', renderMathHandler );
+				renderMathHandler = null;
+			}
 		}
 	}
 

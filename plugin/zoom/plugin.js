@@ -1,41 +1,60 @@
 /*!
  * reveal.js Zoom plugin
  */
-const Plugin = {
+const Plugin = () => {
 
-	id: 'zoom',
+	let revealElement = null;
+	let onMouseDown = null;
 
-	init: function( reveal ) {
+	return {
 
-		reveal.getRevealElement().addEventListener( 'mousedown', function( event ) {
-			var defaultModifier = /Linux/.test( window.navigator.platform ) ? 'ctrl' : 'alt';
+		id: 'zoom',
 
-			var modifier = ( reveal.getConfig().zoomKey ? reveal.getConfig().zoomKey : defaultModifier ) + 'Key';
-			var zoomLevel = ( reveal.getConfig().zoomLevel ? reveal.getConfig().zoomLevel : 2 );
+		init: function( reveal ) {
 
-			if( event[ modifier ] && !reveal.isOverview() ) {
-				event.preventDefault();
+			revealElement = reveal.getRevealElement();
+			zoom.bind();
 
-				zoom.to({
-					x: event.clientX,
-					y: event.clientY,
-					scale: zoomLevel,
-					pan: false
-				});
+			onMouseDown = function( event ) {
+				var defaultModifier = /Linux/.test( window.navigator.platform ) ? 'ctrl' : 'alt';
+
+				var modifier = ( reveal.getConfig().zoomKey ? reveal.getConfig().zoomKey : defaultModifier ) + 'Key';
+				var zoomLevel = ( reveal.getConfig().zoomLevel ? reveal.getConfig().zoomLevel : 2 );
+
+				if( event[ modifier ] && !reveal.isOverview() ) {
+					event.preventDefault();
+
+					zoom.to({
+						x: event.clientX,
+						y: event.clientY,
+						scale: zoomLevel,
+						pan: false
+					});
+				}
+			};
+
+			revealElement.addEventListener( 'mousedown', onMouseDown );
+
+		},
+
+		destroy: () => {
+
+			if( revealElement && onMouseDown ) {
+				revealElement.removeEventListener( 'mousedown', onMouseDown );
+				onMouseDown = null;
+				revealElement = null;
 			}
-		} );
 
-	},
+			zoom.reset();
+			zoom.unbind();
 
-	destroy: () => {
+		}
 
-		zoom.reset();
-
-	}
+	};
 
 };
 
-export default () => Plugin;
+export default Plugin;
 
 /*!
  * zoom.js 0.3 (modified for use with reveal.js)
@@ -57,28 +76,45 @@ var zoom = (function(){
 	var panEngageTimeout = -1,
 		panUpdateInterval = -1;
 
-	// Check for transform support so that we can fallback otherwise
-	var supportsTransforms = 	'transform' in document.body.style;
+	// Check for transform support lazily when bound (SSR-safe)
+	var supportsTransforms = false;
+	var previousBodyTransition = '';
+	var boundCount = 0;
 
-	if( supportsTransforms ) {
-		// The easing that will be applied when we zoom in/out
-		document.body.style.transition = 'transform 0.8s ease';
-	}
-
-	// Zoom out if the user hits escape
-	document.addEventListener( 'keyup', function( event ) {
-		if( level !== 1 && event.keyCode === 27 ) {
+	function onKeyUp( event ) {
+		if( level !== 1 && ( event.key === 'Escape' || event.keyCode === 27 ) ) {
 			zoom.out();
 		}
-	} );
+	}
 
-	// Monitor mouse movement for panning
-	document.addEventListener( 'mousemove', function( event ) {
+	function onMouseMove( event ) {
 		if( level !== 1 ) {
 			mouseX = event.clientX;
 			mouseY = event.clientY;
 		}
-	} );
+	}
+
+	function bind() {
+		if( boundCount++ === 0 && typeof document !== 'undefined' && document.body ) {
+			supportsTransforms = 'transform' in document.body.style;
+			if( supportsTransforms ) {
+				previousBodyTransition = document.body.style.transition;
+				document.body.style.transition = 'transform 0.8s ease';
+			}
+			document.addEventListener( 'keyup', onKeyUp );
+			document.addEventListener( 'mousemove', onMouseMove );
+		}
+	}
+
+	function unbind() {
+		if( boundCount > 0 && --boundCount === 0 && typeof document !== 'undefined' ) {
+			document.removeEventListener( 'keyup', onKeyUp );
+			document.removeEventListener( 'mousemove', onMouseMove );
+			if( document.body && supportsTransforms ) {
+				document.body.style.transition = previousBodyTransition;
+			}
+		}
+	}
 
 	/**
 	 * Applies the CSS required to zoom in, prefers the use of CSS3
@@ -103,6 +139,7 @@ var zoom = (function(){
 			// Reset
 			if( scale === 1 ) {
 				document.body.style.transform = '';
+				document.body.style.transformOrigin = '';
 			}
 			// Scale
 			else {
@@ -201,6 +238,7 @@ var zoom = (function(){
 				zoom.out();
 			}
 			else {
+				options = Object.assign( {}, options );
 				options.x = options.x || 0;
 				options.y = options.y || 0;
 
@@ -255,6 +293,9 @@ var zoom = (function(){
 		// Alias
 		magnify: function( options ) { this.to( options ) },
 		reset: function() { this.out() },
+
+		bind: bind,
+		unbind: unbind,
 
 		zoomLevel: function() {
 			return level;

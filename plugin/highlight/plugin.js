@@ -279,11 +279,11 @@ const Plugin = {
 				var elementsToHighlight = [];
 
 				// Highlight a range
-				if( typeof highlight.end === 'number' ) {
+				if( typeof highlight.start === 'number' && !isNaN( highlight.start ) && typeof highlight.end === 'number' && !isNaN( highlight.end ) ) {
 					elementsToHighlight = [].slice.call( block.querySelectorAll( 'table tr:nth-child(n+'+highlight.start+'):nth-child(-n+'+highlight.end+')' ) );
 				}
 				// Highlight a single line
-				else if( typeof highlight.start === 'number' ) {
+				else if( typeof highlight.start === 'number' && !isNaN( highlight.start ) ) {
 					elementsToHighlight = [].slice.call( block.querySelectorAll( 'table tr:nth-child('+highlight.start+')' ) );
 				}
 
@@ -314,6 +314,8 @@ const Plugin = {
 	 */
 	deserializeHighlightSteps: function( highlightSteps ) {
 
+		if( typeof highlightSteps !== 'string' ) return [];
+
 		// Remove whitespace
 		highlightSteps = highlightSteps.replace( /\s/g, '' );
 
@@ -324,8 +326,8 @@ const Plugin = {
 
 			return highlights.split( Plugin.HIGHLIGHT_LINE_DELIMITER ).map( function( highlight ) {
 
-				// Parse valid line numbers
-				if( /^[\d-]+$/.test( highlight ) ) {
+				// Parse valid line numbers (e.g. "5" or "2-7")
+				if( /^\d+(?:-\d+)?$/.test( highlight ) ) {
 
 					highlight = highlight.split( Plugin.HIGHLIGHT_LINE_RANGE_DELIMITER );
 

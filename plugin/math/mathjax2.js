@@ -8,6 +8,7 @@ export const MathJax2 = () => {
 
 	// The reveal.js instance this plugin is attached to
 	let deck;
+	let onSlideChanged = null;
 
 	let defaultOptions = {
 		messageStyle: 'none',
@@ -34,10 +35,13 @@ export const MathJax2 = () => {
 		}
 
 		script.onload = finish;
+		script.onerror = () => {
+			console.error( 'Reveal.js MathJax2 plugin failed to load script:', url );
+		};
 
 		// IE
 		script.onreadystatechange = () => {
-			if ( this.readyState === 'loaded' ) {
+			if ( script.readyState === 'loaded' ) {
 				finish();
 			}
 		}
@@ -59,7 +63,7 @@ export const MathJax2 = () => {
 			let options = { ...defaultOptions, ...revealOptions };
 			let mathjax = options.mathjax || 'https://cdn.jsdelivr.net/npm/mathjax@2/MathJax.js';
 			let config = options.config || 'TeX-AMS_HTML-full';
-			let url = mathjax + '?config=' + config;
+			let url = mathjax + '?config=' + encodeURIComponent( config );
 
 			options.tex2jax = { ...defaultOptions.tex2jax, ...revealOptions.tex2jax };
 
@@ -75,14 +79,22 @@ export const MathJax2 = () => {
 				MathJax.Hub.Queue( deck.layout );
 
 				// Reprocess equations in slides when they turn visible
-				deck.on( 'slidechanged', function( event ) {
+				onSlideChanged = function( event ) {
 
 					MathJax.Hub.Queue( [ 'Typeset', MathJax.Hub, event.currentSlide ] );
 
-				} );
+				};
+				deck.on( 'slidechanged', onSlideChanged );
 
 			} );
 
+		},
+
+		destroy: function() {
+			if( deck && onSlideChanged ) {
+				deck.off( 'slidechanged', onSlideChanged );
+				onSlideChanged = null;
+			}
 		}
 	}
 

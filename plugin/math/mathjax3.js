@@ -9,6 +9,7 @@ export const MathJax3 = () => {
 
     // The reveal.js instance this plugin is attached to
     let deck;
+    let onSlideChanged = null;
 
     let defaultOptions = {
         tex: {
@@ -42,6 +43,9 @@ export const MathJax3 = () => {
                 callback = null;
             }
         };
+        script.onerror = () => {
+            console.error( 'Reveal.js MathJax3 plugin failed to load script:', url );
+        };
 
         document.head.appendChild( script );
 
@@ -66,11 +70,23 @@ export const MathJax3 = () => {
 
             loadScript( url, function() {
                 // Reprocess equations in slides when they turn visible
-                deck.addEventListener( 'slidechanged', function( event ) {
-                    MathJax.typeset();
-                } );
+                onSlideChanged = function( event ) {
+                    if ( typeof MathJax.typesetPromise === 'function' && event?.currentSlide ) {
+                        MathJax.typesetPromise( [ event.currentSlide ] );
+                    } else {
+                        MathJax.typeset();
+                    }
+                };
+                deck.addEventListener( 'slidechanged', onSlideChanged );
             } );
 
+        },
+
+        destroy: function() {
+            if ( deck && onSlideChanged ) {
+                deck.removeEventListener( 'slidechanged', onSlideChanged );
+                onSlideChanged = null;
+            }
         }
     }
 

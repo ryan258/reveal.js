@@ -11,8 +11,8 @@ const Plugin = () => {
 	let deck;
 
 	let searchElement;
-	let searchButton;
 	let searchInput;
+	let onDocumentKeyDown;
 
 	let matchedSlides;
 	let currentMatchedIndex;
@@ -29,8 +29,7 @@ const Plugin = () => {
 		searchElement.style.zIndex = 10;
 
 		//embedded base64 search icon Designed by Sketchdock - http://www.sketchdock.com/:
-		searchElement.innerHTML = `<input type="search" class="searchinput" placeholder="Search..." style="vertical-align: top;"/>
-		</span>`;
+		searchElement.innerHTML = `<input type="search" class="searchinput" placeholder="Search..." style="vertical-align: top;"/>`;
 
 		searchInput = searchElement.querySelector( '.searchinput' );
 		searchInput.style.width = '240px';
@@ -103,7 +102,7 @@ const Plugin = () => {
 			}
 			else {
 				//find the keyword amongst the slides
-				hilitor = new Hilitor("slidecontent");
+				if( !hilitor ) hilitor = new Hilitor( deck.getSlidesElement() );
 				matchedSlides = hilitor.apply(searchstring);
 				currentMatchedIndex = 0;
 			}
@@ -124,11 +123,11 @@ const Plugin = () => {
 	// Original JavaScript code by Chirp Internet: www.chirp.com.au
 	// Please acknowledge use of this code by including this header.
 	// 2/2013 jon: modified regex to display any match, not restricted to word boundaries.
-	function Hilitor(id, tag) {
+	function Hilitor(target, tag) {
 
-		var targetNode = document.getElementById(id) || document.body;
+		var targetNode = (typeof target === 'string' ? document.getElementById(target) : target) || document.body;
 		var hiliteTag = tag || "EM";
-		var skipTags = new RegExp("^(?:" + hiliteTag + "|SCRIPT|FORM)$");
+		var skipTags = new RegExp("^(?:" + hiliteTag + "|SCRIPT|STYLE|NOSCRIPT|TEXTAREA|ASIDE|FORM)$");
 		var colors = ["#ff6", "#a0ffff", "#9f9", "#f99", "#f6f"];
 		var wordColor = [];
 		var colorIdx = 0;
@@ -138,7 +137,12 @@ const Plugin = () => {
 		this.setRegex = function(input)
 		{
 			input = input.trim();
-			matchRegex = new RegExp("(" + input + ")","i");
+			if( !input ) {
+				matchRegex = "";
+				return;
+			}
+			var escaped = input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+			matchRegex = new RegExp("(" + escaped + ")","i");
 		}
 
 		this.getRegex = function()
@@ -165,6 +169,7 @@ const Plugin = () => {
 					while (secnode != null && secnode.nodeName != 'SECTION') {
 						secnode = secnode.parentNode;
 					}
+					if (!secnode || !regs[0].length) return;
 
 					var slideIndex = deck.getIndices(secnode);
 					var slidelen = matchingSlides.length;
@@ -183,6 +188,7 @@ const Plugin = () => {
 					}
 
 					var match = document.createElement(hiliteTag);
+					match.setAttribute("data-reveal-search-highlight", "");
 					match.appendChild(document.createTextNode(regs[0]));
 					match.style.backgroundColor = wordColor[regs[0].toLowerCase()];
 					match.style.fontStyle = "inherit";
@@ -198,11 +204,19 @@ const Plugin = () => {
 		// remove highlighting
 		this.remove = function()
 		{
-			var arr = document.getElementsByTagName(hiliteTag);
-			var el;
-			while(arr.length && (el = arr[0])) {
-				el.parentNode.replaceChild(el.firstChild, el);
+			var arr = targetNode.querySelectorAll(hiliteTag + "[data-reveal-search-highlight]");
+			for(var i = 0; i < arr.length; i++) {
+				var el = arr[i];
+				var parent = el.parentNode;
+				if(!parent) continue;
+				if(el.firstChild) {
+					parent.replaceChild(el.firstChild, el);
+				} else {
+					parent.removeChild(el);
+				}
+				parent.normalize();
 			}
+			matchingSlides = [];
 		};
 
 		// start highlighting at target node
@@ -226,13 +240,30 @@ const Plugin = () => {
 			deck = reveal;
 			deck.registerKeyboardShortcut( 'CTRL + Shift + F', 'Search' );
 
-			document.addEventListener( 'keydown', function( event ) {
-				if( event.key == "F" && (event.ctrlKey || event.metaKey) ) { //Control+Shift+f
+			onDocumentKeyDown = function( event ) {
+				if( event.key === "F" && event.shiftKey && (event.ctrlKey || event.metaKey) ) { //Control+Shift+f
 					event.preventDefault();
 					toggleSearch();
 				}
-			}, false );
+			};
+			document.addEventListener( 'keydown', onDocumentKeyDown, false );
 
+		},
+
+		destroy: () => {
+			if( onDocumentKeyDown ) {
+				document.removeEventListener( 'keydown', onDocumentKeyDown, false );
+				onDocumentKeyDown = null;
+			}
+			if( hilitor ) {
+				hilitor.remove();
+				hilitor = null;
+			}
+			if( searchElement ) {
+				searchElement.remove();
+				searchElement = null;
+				searchInput = null;
+			}
 		},
 
 		open: openSearch,

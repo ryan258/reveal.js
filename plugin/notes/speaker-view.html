@@ -377,6 +377,10 @@
 					return;
 				}
 
+				var targetOrigin = window.location.origin && window.location.origin !== 'null' && window.location.protocol !== 'file:'
+					? window.location.origin
+					: '*';
+
 				var connectionTimeout = setTimeout( function() {
 					connectionStatus.innerHTML = 'Error connecting to main window.<br>Please try closing and reopening the speaker view.';
 				}, 5000 );
@@ -386,14 +390,26 @@
 					// Validate the origin of all messages to avoid parsing messages
 					// that aren't meant for us. Ignore when running off file:// so
 					// that the speaker view continues to work without a web server.
-					if( window.location.origin !== event.origin && window.location.origin !== 'file://' ) {
-						return
+					if( window.location.origin !== event.origin && window.location.protocol !== 'file:' ) {
+						return;
+					}
+
+					if( typeof event.data !== 'string' ) return;
+
+					var data;
+					try {
+						data = JSON.parse( event.data );
+					}
+					catch ( error ) {
+						return;
+					}
+
+					if( !data || ( data.namespace !== 'reveal-notes' && data.namespace !== 'reveal' ) ) {
+						return;
 					}
 
 					clearTimeout( connectionTimeout );
 					connectionStatus.style.display = 'none';
-
-					var data = JSON.parse( event.data );
 
 					// The overview mode is only useful to the reveal.js instance
 					// where navigation occurs so we don't sync it
@@ -408,7 +424,9 @@
 							handleStateMessage( data );
 						}
 						else if( data.type === 'return' ) {
-							pendingCalls[data.callId](data.result);
+							if( typeof pendingCalls[data.callId] === 'function' ) {
+								pendingCalls[data.callId](data.result);
+							}
 							delete pendingCalls[data.callId];
 						}
 					}
@@ -428,7 +446,7 @@
 
 						if( /ready/.test( data.eventName ) ) {
 							// Send a message back to notify that the handshake is complete
-							window.opener.postMessage( JSON.stringify({ namespace: 'reveal-notes', type: 'connected'} ), '*' );
+							window.opener.postMessage( JSON.stringify({ namespace: 'reveal-notes', type: 'connected'} ), targetOrigin );
 						}
 						else if( supportedEvents.includes( data.eventName ) && currentState !== JSON.stringify( data.state ) ) {
 							dispatchStateToMainWindow( data.state );
@@ -442,13 +460,17 @@
 				 * of the presentation in the notes window.
 				 */
 				const dispatchStateToMainWindow = debounce(( state ) => {
-					window.opener.postMessage( JSON.stringify({ method: 'setState', args: [ state ]} ), '*' );
+					if( window.opener && !window.opener.closed ) {
+						window.opener.postMessage( JSON.stringify({ method: 'setState', args: [ state ]} ), targetOrigin );
+					}
 				}, 500);
 
 				/**
 				 * Asynchronously calls the Reveal.js API of the main frame.
 				 */
 				function callRevealApi( methodName, methodArguments, callback ) {
+
+					if( !window.opener || window.opener.closed ) return;
 
 					var callId = ++lastRevealApiCallId;
 					pendingCalls[callId] = callback;
@@ -458,7 +480,7 @@
 						callId: callId,
 						methodName: methodName,
 						arguments: methodArguments
-					} ), '*' );
+					} ), targetOrigin );
 
 				}
 
@@ -496,6 +518,9 @@
 						if( data.markdown ) {
 							notesValue.innerHTML = marked.parse( data.notes );
 						}
+						else if( data.whitespace === 'pre-wrap' ) {
+							notesValue.textContent = data.notes;
+						}
 						else {
 							notesValue.innerHTML = data.notes;
 						}
@@ -508,9 +533,9 @@
 					const { previewVideo, previewImage, previewIframe, ...upcomingState } = data.state;
 
 					// Update the note slides
-					currentSlide.contentWindow.postMessage( JSON.stringify({ method: 'setState', args: [ data.state ] }), '*' );
-					upcomingSlide.contentWindow.postMessage( JSON.stringify({ method: 'setState', args: [ upcomingState ] }), '*' );
-					upcomingSlide.contentWindow.postMessage( JSON.stringify({ method: 'next' }), '*' );
+					currentSlide.contentWindow.postMessage( JSON.stringify({ method: 'setState', args: [ data.state ] }), targetOrigin );
+					upcomingSlide.contentWindow.postMessage( JSON.stringify({ method: 'setState', args: [ upcomingState ] }), targetOrigin );
+					upcomingSlide.contentWindow.postMessage( JSON.stringify({ method: 'next' }), targetOrigin );
 
 				}
 
@@ -587,7 +612,9 @@
 				function setupHeartbeat() {
 
 					setInterval( () => {
-						window.opener.postMessage( JSON.stringify({ namespace: 'reveal-notes', type: 'heartbeat'} ), '*' );
+						if( window.opener && !window.opener.closed ) {
+							window.opener.postMessage( JSON.stringify({ namespace: 'reveal-notes', type: 'heartbeat'} ), targetOrigin );
+						}
 					}, 1000 );
 
 				}
@@ -608,12 +635,12 @@
 								defaultTiming = 0;
 							}
 							var timings = [];
-							for ( var i in slideAttributes ) {
+							for ( var i = 0; i < slideAttributes.length; i++ ) {
 								var slide = slideAttributes[ i ];
 								var timing = defaultTiming;
-								if( slide.hasOwnProperty( 'data-timing' )) {
+								if( Object.prototype.hasOwnProperty.call( slide, 'data-timing' )) {
 									var t = slide[ 'data-timing' ];
-									timing = parseInt(t);
+									timing = parseInt(t, 10);
 									if( isNaN(timing) ) {
 										console.warn("Could not parse timing '" + t + "' of slide " + i + "; using default of " + defaultTiming);
 										timing = defaultTiming;
@@ -627,14 +654,14 @@
 								var remainingTime = totalTime - timings.reduce( function(a, b) { return a + b; }, 0 );
 								// The remaining time is divided by the number of slides that have 0 seconds
 								// allocated at the moment, giving the average time-per-slide on the remaining slides
-								var remainingSlides = (timings.filter( function(x) { return x == 0 }) ).length
-								var timePerSlide = Math.round( remainingTime / remainingSlides, 0 )
+								var remainingSlides = (timings.filter( function(x) { return x == 0 }) ).length;
+								var timePerSlide = remainingSlides > 0 ? Math.round( remainingTime / remainingSlides ) : 0;
 								// And now we replace every zero-value timing with that average
 								timings = timings.map( function(x) { return (x==0 ? timePerSlide : x) } );
 							}
-							var slidesUnderMinimum = timings.filter( function(x) { return (x < minTimePerSlide) } ).length
+							var slidesUnderMinimum = timings.filter( function(x) { return (x < minTimePerSlide) } ).length;
 							if ( slidesUnderMinimum ) {
-								message = "The pacing time for " + slidesUnderMinimum + " slide(s) is under the configured minimum of " + minTimePerSlide + " seconds. Check the data-timing attribute on individual slides, or consider increasing the totalTime or minimumTimePerSlide configuration options (or removing some slides).";
+								var message = "The pacing time for " + slidesUnderMinimum + " slide(s) is under the configured minimum of " + minTimePerSlide + " seconds. Check the data-timing attribute on individual slides, or consider increasing the totalTime or minimumTimePerSlide configuration options (or removing some slides).";
 								alert(message);
 							}
 							callback( timings );
@@ -651,8 +678,9 @@
 
 					callRevealApi( 'getSlidePastCount', [], function ( currentSlide ) {
 						var allocated = 0;
-						for (var i in timings.slice(0, currentSlide + 1)) {
-							allocated += timings[i];
+						var slice = timings.slice(0, currentSlide + 1);
+						for (var i = 0; i < slice.length; i++) {
+							allocated += slice[i];
 						}
 						callback( allocated );
 					} );
