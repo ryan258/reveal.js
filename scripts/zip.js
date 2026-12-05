@@ -25,7 +25,8 @@ function switchToStaticScripts(htmlContent) {
 	const replaceIdentifier = (code, identifier, replacement) => {
 		if (!identifier || identifier === replacement) return code;
 		const escaped = identifier.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-		return code.replace(new RegExp(`\\b${escaped}\\b`, 'g'), replacement);
+		// Skip property access (.id) and object literal keys (id:)
+		return code.replace(new RegExp(`(?<!\\.)\\b${escaped}\\b(?!\\s*:)`, 'g'), () => replacement);
 	};
 
 	// Replace main reveal.js import.
@@ -65,7 +66,7 @@ function switchToStaticScripts(htmlContent) {
 		scriptTags.join('\n') +
 		`\n${indentation}<script>\n${indentation}\t${moduleCode}\n${indentation}</script>`;
 
-	return htmlContent.replace(moduleScriptPattern, replacement);
+	return htmlContent.replace(moduleScriptPattern, () => replacement);
 }
 
 /**
@@ -111,25 +112,25 @@ async function main() {
 	htmlContent = switchToStaticStyles(htmlContent);
 
 	const zip = new JSZip();
-	const filesToInclude = ['./dist/**', './*/*.md'];
+	const filesToInclude = ['./dist/**', './*.md', './*/*.md'];
 
 	if (fs.existsSync('./lib')) filesToInclude.push('./lib/**');
 	if (fs.existsSync('./images')) filesToInclude.push('./images/**');
 	if (fs.existsSync('./slides')) filesToInclude.push('./slides/**');
 
-	// Add the modified HTML file first
-	const htmlFileName = htmlTarget.replace(/\.\//, '');
+	// Add the modified HTML file at zip root so relative dist/ links resolve
+	const htmlFileName = path.basename(targetFile);
 	zip.file(htmlFileName, htmlContent);
 
 	for (const pattern of filesToInclude) {
 		const files = globSync(pattern, {
 			nodir: true,
 			dot: false,
-			ignore: ['./examples/**', './test/**'],
+			ignore: ['./examples/**', './test/**', './react/**', './README.md', './AGENTS.md'],
 		});
 		for (const file of files) {
 			const filePath = path.resolve(file);
-			const relativePath = path.relative(process.cwd(), filePath);
+			const relativePath = path.relative(process.cwd(), filePath).replace(/\\/g, '/');
 			const fileData = fs.readFileSync(filePath);
 			zip.file(relativePath, fileData);
 		}

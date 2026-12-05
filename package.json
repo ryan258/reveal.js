@@ -29,6 +29,7 @@
 		"./reset.css": "./dist/reset.css",
 		"./theme/*": "./dist/theme/*",
 		"./plugin/highlight/monokai.css": "./dist/plugin/highlight/monokai.css",
+		"./plugin/highlight/zenburn.css": "./dist/plugin/highlight/zenburn.css",
 		"./plugin/highlight": {
 			"types": "./dist/plugin/highlight.d.ts",
 			"import": "./dist/plugin/highlight.mjs",

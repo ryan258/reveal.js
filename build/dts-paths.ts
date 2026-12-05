@@ -5,7 +5,7 @@ const normalizePath = (filePath: string): string => filePath.replace(/\\/g, '/')
 export const rewriteLegacyCoreDtsPath = (filePath: string): string => {
 	const normalizedPath = normalizePath(filePath);
 	const legacyPathMarker = '/dist/js/';
-	const markerIndex = normalizedPath.indexOf(legacyPathMarker);
+	const markerIndex = normalizedPath.lastIndexOf(legacyPathMarker);
 
 	if (markerIndex === -1) {
 		return filePath;
@@ -26,6 +26,16 @@ export const rewriteLegacyPluginDtsPath = (filePath: string, pluginName: string)
 
 	if (!normalizedPath.endsWith('/index.d.ts')) {
 		return null;
+	}
+
+	const distPluginMarker = '/dist/plugin/';
+	const distPluginIndex = normalizedPath.lastIndexOf(distPluginMarker);
+
+	if (distPluginIndex !== -1) {
+		return resolve(
+			normalizedPath.slice(0, distPluginIndex + '/dist/plugin'.length),
+			`${pluginName}.d.ts`
+		);
 	}
 
 	const pluginDirectoryMarker = `/${pluginName}/`;
